@@ -1,0 +1,961 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Memoria</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a memory palace. Rooms (the four kinds of memory, plus languages) down the left; one lectern in the middle. Accent hue follows the room. */
+:root{
+  --bg:#ECEEF1; --panel:#F8F9FB; --ink:#172031; --muted:#576274; --line:#D3D8E0; --hi:#E2E6EC;
+  --verbatim:#3A4DA6; --structural:#1C746E; --factual:#9A5F14; --languages:#8C3656; --generative:#5A3D9C;
+  --ok:#2C7A4B; --bad:#B23A2E; --warn:#9A6A0E;
+  --accent:var(--verbatim); --accent-soft:color-mix(in srgb,var(--accent) 11%,transparent);
+  --f-text:"Gentium Book Plus","GFS Didot","Noto Serif",Georgia,serif;
+  --f-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F131A; --panel:#161B24; --ink:#E2E6ED; --muted:#97A1B2; --line:#29303C; --hi:#1E2430;
+  --verbatim:#8FA0F0; --structural:#62C2B9; --factual:#E0A456; --languages:#E38AAB; --generative:#B49AF0;
+  --ok:#6CC791; --bad:#F08C80; --warn:#E3B45C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F131A; --panel:#161B24; --ink:#E2E6ED; --muted:#97A1B2; --line:#29303C; --hi:#1E2430;
+  --verbatim:#8FA0F0; --structural:#62C2B9; --factual:#E0A456; --languages:#E38AAB; --generative:#B49AF0;
+  --ok:#6CC791; --bad:#F08C80; --warn:#E3B45C; color-scheme:dark}
+body[data-room="verbatim"]{--accent:var(--verbatim)} body[data-room="structural"]{--accent:var(--structural)}
+body[data-room="factual"],body[data-room="table"]{--accent:var(--factual)} body[data-room="languages"]{--accent:var(--languages)}
+body[data-room="generative"],body[data-room="curriculum"],body[data-room="import"]{--accent:var(--generative)}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:14px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1260px;margin:0 auto}
+h1,h2,h3,h4{text-wrap:balance;margin:0}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;padding-block:20px 16px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.brand{display:flex;align-items:baseline;gap:12px;margin-right:auto;flex-wrap:wrap}
+.brand h1{font-family:var(--f-text);font-style:italic;font-weight:400;font-size:2.1rem}
+.brand span{font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+.pill{font-size:.75rem;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.pill[data-s="db"]::before{background:var(--ok)} .pill[data-s="error"]::before{background:var(--bad)}
+.app{display:grid;grid-template-columns:214px minmax(0,1fr);gap:32px;align-items:start}
+nav.rooms{display:flex;flex-direction:column;gap:2px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}
+nav.rooms a{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:10px;padding:7px 10px;border-radius:6px;color:var(--ink);text-decoration:none}
+nav.rooms a i{width:8px;height:8px;border-radius:2px;background:var(--c,var(--muted))}
+nav.rooms a:hover{background:var(--hi)}
+nav.rooms a[aria-current="page"]{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+nav.rooms a b{font-weight:500}
+nav.rooms a small{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+nav.rooms .lbl{font-size:.66rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);padding:12px 10px 4px}
+main{min-width:0}
+.eyebrow{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--accent);font-weight:600}
+.lede{color:var(--muted);max-width:66ch;margin:6px 0 0}
+.h2{font-family:var(--f-text);font-weight:400;font-size:1.9rem;line-height:1.15;margin-top:4px}
+.section{display:flex;flex-direction:column;gap:18px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.grow{flex:1}
+.muted{color:var(--muted)}
+.small{font-size:.82rem}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--line);background:var(--panel);padding:7px 14px;border-radius:6px;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted);padding-inline:6px}
+.btn.ghost:hover{color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{border:1px solid var(--line);background:transparent;padding:4px 10px;border-radius:999px;font-size:.8rem;display:inline-flex;gap:6px;align-items:center}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.chip small{font-family:var(--f-mono);color:var(--muted);font-size:.72rem}
+.tag{display:inline-block;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;font-weight:600;color:var(--accent)}
+.badge{font-size:.68rem;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.badge.warn{border-color:color-mix(in srgb,var(--warn) 50%,var(--line));color:var(--warn)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;text-align:left;border-top:3px solid var(--c)}
+.tile h3{font-family:var(--f-text);font-weight:400;font-size:1.3rem}
+.tile p{margin:0;color:var(--muted);font-size:.84rem;flex:1}
+.counts{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--f-mono);font-size:.78rem;font-variant-numeric:tabular-nums}
+.counts b{font-weight:500;color:var(--ink)} .counts span{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px 24px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;color:var(--muted);align-items:center}
+.card h2{font-family:var(--f-text);font-weight:400;font-size:1.55rem;line-height:1.2}
+.prompt{font-size:1rem;margin:0;max-width:70ch}
+.text{font-family:var(--f-text);font-size:1.18rem;line-height:1.7}
+.passage{white-space:pre-wrap;margin:0;padding:14px 18px;border-left:2px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0}
+textarea,input[type=text],input[type=number],input[type=search],select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 12px;width:100%}
+textarea{resize:vertical;min-height:110px}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent)}
+.big-input{font-family:var(--f-text);font-size:1.3rem}
+label.check{display:inline-flex;gap:6px;align-items:center;font-size:.84rem;color:var(--muted)}
+label.field{display:flex;flex-direction:column;gap:5px;font-size:.8rem;color:var(--muted)}
+.progress{height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent)}
+.bar{height:6px;background:var(--hi);border-radius:3px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .b1{background:var(--accent)} .bar .b2{background:color-mix(in srgb,var(--accent) 35%,var(--hi))}
+.diff .w{padding:0 1px;border-radius:3px}
+.diff .miss{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad);text-decoration:underline wavy;text-underline-offset:4px}
+.diff .near{background:color-mix(in srgb,var(--warn) 18%,transparent)}
+.diff .near sup{font-family:var(--f-ui);font-size:.62em;color:var(--warn);margin-left:2px}
+.diff .extra{color:var(--bad);text-decoration:line-through;opacity:.75;font-size:.9em}
+.score{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.score .pct{font-family:var(--f-text);font-size:2.1rem;line-height:1}
+.ok{color:var(--ok)} .bad{color:var(--bad)} .warn{color:var(--warn)}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.grades button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.grades button b{font-weight:500}
+.grades button small{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+.grades button.sugg{border-color:var(--accent);background:var(--accent-soft)}
+.grades button:hover{border-color:var(--accent)}
+.grades kbd{font-family:var(--f-mono);font-size:.65rem;color:var(--muted)}
+.points{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.points label{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;padding:8px 10px;border-radius:6px;border:1px solid var(--line);cursor:pointer}
+.points input{margin-top:3px;accent-color:var(--accent)}
+.points label:has(input:checked){background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.steps{display:flex;flex-direction:column;gap:6px}
+.steps button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 10px}
+.steps button:hover{border-color:var(--accent)}
+.steps .placed{display:grid;grid-template-columns:28px 1fr;gap:6px;padding:8px 10px;border-radius:6px;background:var(--accent-soft)}
+.steps .placed.bad{background:color-mix(in srgb,var(--bad) 13%,transparent)}
+.steps .placed.ok{background:color-mix(in srgb,var(--ok) 13%,transparent)}
+.claude{border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:8px;padding:14px 16px;background:var(--bg);font-size:.92rem}
+.claude h4{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin:12px 0 4px}
+.claude h4:first-child{margin-top:0}
+.claude p{margin:0 0 8px}
+.claude .who{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-bottom:6px}
+.errs{display:flex;flex-direction:column;gap:8px;margin:6px 0}
+.errs div{display:grid;gap:2px;padding-left:10px;border-left:2px solid var(--bad)}
+.errs em{font-family:var(--f-text);font-size:1.05rem;font-style:normal}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:5px 12px;font-size:.82rem}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);font-weight:500}
+.gloss{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem}
+.gloss b{font-family:var(--f-text);font-weight:400;font-size:1.02rem}
+.cz{display:inline-block;width:auto;min-width:3ch;padding:0 4px;border:0;border-bottom:1.5px solid var(--accent);border-radius:0;background:transparent;font-family:var(--f-text);font-size:1.1rem;line-height:1.3}
+.cz.ok{border-color:var(--ok);color:var(--ok)} .cz.bad{border-color:var(--bad);color:var(--bad)}
+.altline{display:block;width:100%;margin:2px 0 6px}
+.tbl-wrap{overflow-x:auto}
+table.grid{border-collapse:collapse;min-width:100%}
+table.grid th{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.grid td{padding:4px;border-bottom:1px solid var(--line);vertical-align:top}
+table.grid td.rh{font-size:.85rem;color:var(--muted);white-space:nowrap;padding-right:10px}
+table.grid input{padding:6px 8px;font-family:var(--f-text);font-size:1.02rem;min-width:7ch}
+table.grid td.ok input{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--bg))}
+table.grid td.bad input{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--bg))}
+table.grid td .ans{font-family:var(--f-text);font-size:.92rem;color:var(--bad);display:block;padding:2px 2px 0}
+table.grid td.bad .ans button{font-size:.7rem;border:0;background:none;color:var(--muted);text-decoration:underline;padding:0 0 0 6px}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,10px);gap:3px;overflow-x:auto;padding-bottom:4px}
+.heat i{width:10px;height:10px;border-radius:2px;background:var(--hi)}
+.heat i[data-l="1"]{background:color-mix(in srgb,var(--verbatim) 30%,var(--hi))}
+.heat i[data-l="2"]{background:color-mix(in srgb,var(--verbatim) 55%,var(--hi))}
+.heat i[data-l="3"]{background:color-mix(in srgb,var(--verbatim) 85%,var(--hi))}
+.domains{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.dom{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.dom h4{font-family:var(--f-text);font-weight:400;font-size:1.15rem}
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.plan .col{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.plan label{display:grid;grid-template-columns:18px 1fr;gap:8px;font-size:.86rem;align-items:start}
+.plan small{display:block;color:var(--muted);font-family:var(--f-mono);font-size:.72rem}
+.pt-wrap{overflow-x:auto;padding-bottom:6px}
+.pt{display:grid;grid-template-columns:repeat(18,minmax(34px,1fr));gap:3px;min-width:660px}
+.pt .cell{aspect-ratio:1/1.1;border:1px solid var(--line);border-radius:4px;background:var(--panel);padding:2px 3px;display:flex;flex-direction:column;justify-content:space-between;font-size:.6rem;line-height:1.1;text-align:left;min-width:0;overflow:hidden}
+.pt .cell .z{font-family:var(--f-mono);color:var(--muted);font-size:.58rem}
+.pt .cell .s{font-family:var(--f-text);font-size:1.05rem;font-weight:700}
+.pt .cell .n{color:var(--muted);font-size:.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt .cell[data-st="learning"]{border-color:color-mix(in srgb,var(--warn) 60%,var(--line))}
+.pt .cell[data-st="held"]{background:color-mix(in srgb,var(--ok) 13%,var(--panel));border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.pt .cell[data-sel="1"]{outline:2px solid var(--accent);outline-offset:1px}
+.pt .cell.flash-ok{background:color-mix(in srgb,var(--ok) 35%,var(--panel))}
+.pt .cell.flash-bad{background:color-mix(in srgb,var(--bad) 30%,var(--panel))}
+.pt .gap{grid-column:1/-1;height:8px}
+.pt .marker{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.6rem;border:1px dashed var(--line);border-radius:4px}
+.lib{display:flex;flex-direction:column}
+.lib .item{display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.lib .item .r{font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;font-weight:600;color:var(--c)}
+.lib .item .t{min-width:0}
+.lib .item .t b{font-weight:500}
+.lib .item .t small{display:block;color:var(--muted);font-size:.78rem}
+.lib .item .st{font-family:var(--f-mono);font-size:.74rem;color:var(--muted);text-align:right;white-space:nowrap}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form .full{grid-column:1/-1}
+.cands{display:flex;flex-direction:column;gap:8px}
+.cand{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.cand input{accent-color:var(--accent);margin-top:4px}
+.cand b{font-weight:500}
+.cand .body{font-size:.86rem;color:var(--muted);white-space:pre-wrap}
+.docs{display:flex;flex-direction:column}
+.docs button{text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 2px;display:flex;gap:10px;justify-content:space-between}
+.docs button:hover{color:var(--accent)}
+.empty{padding:24px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);text-align:center}
+.note{font-size:.84rem;padding:10px 12px;border-radius:6px;background:var(--hi);color:var(--muted)}
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr);gap:18px}
+  nav.rooms{position:static;flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:4px}
+  nav.rooms a{grid-template-columns:8px auto;white-space:nowrap}
+  nav.rooms a small,nav.rooms .lbl{display:none}
+  .card{padding:16px}
+  .form,.plan{grid-template-columns:minmax(0,1fr)}
+  .lib .item{grid-template-columns:minmax(0,1fr) auto}
+  .lib .item .r{grid-column:1/-1}
+  .grades{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><h1>Memoria</h1><span>ars memoriae · companion to Lectio</span></div>
+    <span id="sync" class="pill" data-s="local">Saved in this browser</span>
+  </header>
+  <div class="app">
+    <nav class="rooms" id="nav" aria-label="Rooms"></nav>
+    <main id="main"><p class="muted">Opening the palace…</p></main>
+  </div>
+</div>
+
+<script>
+window.CANON=[];
+window.K=(function(){
+  const slug=s=>String(s).normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^a-z0-9\u03b1-\u03c9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
+  const P=o=>CANON.push(o);
+  const h=s=>{let x=5381;for(const c of String(s))x=(Math.imul(x,33)^c.codePointAt(0))>>>0;return x.toString(36).slice(0,5)};
+  return{slug,
+    v:(id,dom,deck,title,source,lang,text,prompt)=>P({id,kind:"recite",dom,deck,title,source,lang,text:String(text).trim(),prompt}),
+    s:(id,dom,deck,title,source,prompt,points,extra)=>P(Object.assign({id,kind:"reconstruct",dom,deck,title,source,prompt,points},extra||{})),
+    f:(dom,deck,rows,o)=>rows.forEach(r=>P(Object.assign({id:"f-"+slug(deck).slice(0,24)+"-"+slug(r[0]).slice(0,40)+"-"+h(r[0]),kind:"fact",dom,deck,title:r[0],prompt:r[0],answer:r[1],note:r[2]||""},o||{}))),
+    q:(id,dom,deck,title,prompt,items,source,lang)=>P({id,kind:"seq",dom,deck,title,prompt,items,source,lang}),
+    t:(id,dom,deck,title,prompt,cols,rows,source,lang,extra)=>P(Object.assign({id,kind:"table",dom,deck,title,prompt,cols,rows,source,lang},extra||{})),
+    tr:(id,dom,deck,title,source,lang,text,ref,gloss)=>P({id,kind:"translate",dom,deck,title,source,lang,text,ref,gloss}),
+    w:(lang,deck,list)=>list.forEach(x=>{const [lemma,info,gloss]=x.split("|");P({id:"w-"+lang+"-"+slug(lemma+" "+info).slice(0,40)+"-"+h(lemma+info+gloss),kind:"vocab",dom:lang==="la"?"latin":lang==="grc"?"greek":"german",deck,lang,lemma,info,gloss,title:lemma})})};
+})();
+</script>
+<script src="canon/literature.js" charset="utf-8"></script>
+<script src="canon/history.js" charset="utf-8"></script>
+<script src="canon/philosophy.js" charset="utf-8"></script>
+<script src="canon/mathematics.js" charset="utf-8"></script>
+<script src="canon/science.js" charset="utf-8"></script>
+<script src="canon/languages.js" charset="utf-8"></script>
+<script>
+"use strict";
+/* ───────── utilities ───────── */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DAY=864e5, now=()=>Date.now();
+const cuse=n=>{try{return window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+const dkey=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function plain(s){return String(s||"").normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/ς/g,"σ").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim()}
+const tight=s=>plain(s).replace(/\s+/g,"");
+const sym=s=>String(s||"").normalize("NFC").toLowerCase().replace(/[\s,;.·]+/g,"").replace(/−/g,"-");
+const alts=s=>String(s??"").split(" | ").map(x=>x.trim()).filter(Boolean);
+function fnv(s){let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
+const safeKey=id=>/^[\w.-]{1,120}$/.test(id)?id:"h"+fnv(id)+"-"+id.length;
+function md(s){return esc(s).replace(/^#{2,4}\s*(.*)$/gm,"<h4>$1</h4>").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*/g,"$1<em>$2</em>").split(/\n{2,}/).map(p=>/^<h4>[^]*<\/h4>$/.test(p)?p:"<p>"+p.replace(/\n/g,"<br>")+"</p>").join("").replace(/<p>(<h4>.*?<\/h4>)<br>/g,"$1<p>")}
+
+/* ───────── rooms, domains ───────── */
+const ROOMS={
+  verbatim:{name:"Verbatim",desc:"Poetry, speeches, definitions and maxims whose exact words matter.",c:"var(--verbatim)",limit:3},
+  structural:{name:"Structural",desc:"Proofs, arguments and systems you rebuild step by step, and say why each step follows.",c:"var(--structural)",limit:3},
+  factual:{name:"Factual",desc:"Tables, sequences, dates, pairings, classifications. Fast and exact.",c:"var(--factual)",limit:12},
+  languages:{name:"Languages",desc:"Paradigms, parsing, vocabulary and translation, so texts can be read in the original.",c:"var(--languages)",limit:15},
+  generative:{name:"Generative",desc:"Reconstruct, derive, explain plainly, recognise, extend, remove a premise, trace a genealogy, transfer. Claude examines.",c:"var(--generative)"}
+};
+const DOMAINS=[
+ ["philosophy","Philosophy",400,"Concepts, distinctions, arguments and passages"],["logic","Logic",80,"Syllogistic, propositional and predicate logic, fallacies"],
+ ["mathematics","Mathematics",150,"Identities, definitions, theorem statements and proofs"],["physics","Physics",80,"Laws, equations, conceptual structures, derivations"],
+ ["chemistry","Chemistry",130,"The periodic table and the principles behind it"],["biology","Biology",60,"Evolution, genetics, cells, physiology"],
+ ["history","History",300,"A chronological skeleton, successions, exemplary lives"],["literature","Literature",150,"Poems, major passages, maxims"],
+ ["rhetoric","Oratory",60,"Speeches, letters, the art of rhetoric"],["politics","Politics",60,"Theories, constitutions, institutions"],
+ ["economics","Economics",60,"Principles, models, schools"],["epistemology","Epistemology",50,"How knowledge is produced and distorted"],
+ ["computation","Computation",50,"Algorithms, complexity, data structures, computability"],["geography","Geography",200,"Countries, capitals, physical features"],
+ ["art","Art",100,"Works, artists, movements"],["music","Music",80,"Works, composers, theory"],
+ ["latin","Latin",900,"Vocabulary, morphology, syntax"],["greek","Greek",600,"Vocabulary, morphology, syntax"],["german","German",300,"Grammar and vocabulary"],["memory","Art of memory",10,"Method of loci, spacing, retrieval"]];
+const DOM=Object.fromEntries(DOMAINS.map(d=>[d[0],{name:d[1],target:d[2],desc:d[3]}]));
+const LANG={la:"Latin",grc:"Greek",de:"German",en:"English",it:"Italian",fr:"French"};
+const LANGDOMS=new Set(["latin","greek","german"]);
+function roomOf(it){if(it.kind==="vocab"||it.kind==="translate"||it.kind==="parse"||LANGDOMS.has(it.dom))return"languages";return it.kind==="recite"?"verbatim":it.kind==="reconstruct"?"structural":"factual"}
+
+/* ───────── items ───────── */
+const ITEMS=[],BY={};
+function addItem(o){if(!o||!o.id||BY[o.id])return;o.room=roomOf(o);ITEMS.push(o);BY[o.id]=o}
+CANON.forEach(addItem);
+const EL="H Hydrogen|He Helium|Li Lithium|Be Beryllium|B Boron|C Carbon|N Nitrogen|O Oxygen|F Fluorine|Ne Neon|Na Sodium|Mg Magnesium|Al Aluminium|Si Silicon|P Phosphorus|S Sulfur|Cl Chlorine|Ar Argon|K Potassium|Ca Calcium|Sc Scandium|Ti Titanium|V Vanadium|Cr Chromium|Mn Manganese|Fe Iron|Co Cobalt|Ni Nickel|Cu Copper|Zn Zinc|Ga Gallium|Ge Germanium|As Arsenic|Se Selenium|Br Bromine|Kr Krypton|Rb Rubidium|Sr Strontium|Y Yttrium|Zr Zirconium|Nb Niobium|Mo Molybdenum|Tc Technetium|Ru Ruthenium|Rh Rhodium|Pd Palladium|Ag Silver|Cd Cadmium|In Indium|Sn Tin|Sb Antimony|Te Tellurium|I Iodine|Xe Xenon|Cs Caesium|Ba Barium|La Lanthanum|Ce Cerium|Pr Praseodymium|Nd Neodymium|Pm Promethium|Sm Samarium|Eu Europium|Gd Gadolinium|Tb Terbium|Dy Dysprosium|Ho Holmium|Er Erbium|Tm Thulium|Yb Ytterbium|Lu Lutetium|Hf Hafnium|Ta Tantalum|W Tungsten|Re Rhenium|Os Osmium|Ir Iridium|Pt Platinum|Au Gold|Hg Mercury|Tl Thallium|Pb Lead|Bi Bismuth|Po Polonium|At Astatine|Rn Radon|Fr Francium|Ra Radium|Ac Actinium|Th Thorium|Pa Protactinium|U Uranium|Np Neptunium|Pu Plutonium|Am Americium|Cm Curium|Bk Berkelium|Cf Californium|Es Einsteinium|Fm Fermium|Md Mendelevium|No Nobelium|Lr Lawrencium|Rf Rutherfordium|Db Dubnium|Sg Seaborgium|Bh Bohrium|Hs Hassium|Mt Meitnerium|Ds Darmstadtium|Rg Roentgenium|Cn Copernicium|Nh Nihonium|Fl Flerovium|Mc Moscovium|Lv Livermorium|Ts Tennessine|Og Oganesson".split("|").map((s,i)=>{const [sy,name]=s.split(" ");return{z:i+1,sym:sy,name}});
+const ELALT={Aluminium:["aluminum"],Sulfur:["sulphur"],Caesium:["cesium"]};
+EL.forEach(e=>addItem({id:"el-"+e.z,kind:"element",dom:"chemistry",deck:"Periodic table",title:"Element "+e.z,el:e,prompt:`Atomic number ${e.z}: symbol and name`,answer:`${e.sym} · ${e.name}`}));
+/* parsing drills generated from every paradigm table */
+const ABBR={nominative:"nom",genitive:"gen",dative:"dat",accusative:"acc",ablative:"abl",vocative:"voc",singular:"sg",plural:"pl",first:"1",second:"2",third:"3","1st":"1","2nd":"2","3rd":"3",masculine:"m",feminine:"f",neuter:"n",present:"pres",imperfect:"impf",future:"fut",perfect:"perf",pluperfect:"plupf",aorist:"aor",indicative:"ind",subjunctive:"subj",passive:"pass",active:"act",masc:"m",fem:"f",neut:"n"};
+const GRAM=new Set(["nom","gen","dat","acc","abl","voc","sg","pl","1","2","3","m","f","n","pres","impf","fut","perf","plupf","futperf","aor"]);
+function ptoks(s,req){let x=plain(s).replace(/future perfect|fut perf/g,"futperf").replace(/\bsing\b/g,"sg").replace(/\bplur\b/g,"pl");
+  const t=x.split(/[\s.]+/).filter(Boolean).map(w=>ABBR[w]||w).map(w=>w==="futperf"?w:w.replace(/^(nom|gen|dat|acc|abl|voc|pres|impf|fut|perf|aor)[a-z]*$/,"$1"));
+  return new Set(req?t.filter(w=>GRAM.has(w)):t)}
+const PARSES={};
+CANON.filter(it=>it.kind==="table"&&it.paradigm).forEach(tb=>{
+  const lemma=tb.title.split(":")[1]?tb.title.split(":")[1].trim().split(/[ ,]/)[0]:tb.title;
+  tb.rows.forEach(r=>r.slice(1).forEach((cell,ci)=>{alts(cell).forEach(form=>{
+    const key=tb.id+"|"+plain(form);const desc=(r[0]+" "+tb.cols[ci+1]).replace(/\(.*?\)/g,"");
+    (PARSES[key]=PARSES[key]||{tb,form,descs:new Set()}).descs.add(desc)})}))});
+Object.values(PARSES).forEach(p=>{const descs=[...p.descs];addItem({id:"parse-"+p.tb.id+"-"+K.slug(p.form)+"-"+fnv(p.form),kind:"parse",dom:p.tb.dom,deck:"Parsing: "+p.tb.deck.replace(/ morphology| grammar/,""),lang:p.tb.lang,title:"Parse "+p.form,form:p.form,table:p.tb.title,descs,prompt:`Parse ${p.form}`,answer:descs.join("; ")})});
+
+/* ───────── storage ───────── */
+const LS={get(k,d){try{const v=localStorage.getItem("memoria2-"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("memoria2-"+k,JSON.stringify(v))}catch(e){}}};
+const ST={prog:LS.get("prog",{}),custom:LS.get("custom",[]),essays:LS.get("essays",[]),edits:LS.get("edits",{}),meta:Object.assign({days:{},newDay:{},limits:{},retention:.9,plan:{},reciteBest:0,run:{active:"rt-bg1",pos:{}}},LS.get("meta",{})),db:null,uid:null};
+function registerCustom(){ST.custom.forEach(c=>{if(c.kind==="running"){if(!RUNNING_TEXTS.find(r=>r.id===c.id))RUNNING_TEXTS.push(c);return}if(!BY[c.id])addItem(Object.assign({custom:true},c))})}
+function applyEdits(){for(const id in ST.edits)if(BY[id])Object.assign(BY[id],ST.edits[id],{edited:true})}
+registerCustom();applyEdits();
+const wq=[];let pumping=false;
+function remote(key,data){if(!ST.db)return;const i=wq.findIndex(w=>w.key===key);if(i>=0)wq.splice(i,1);wq.push({key,data});pump()}
+async function pump(){if(pumping)return;pumping=true;while(wq.length){const {key,data}=wq.shift();try{const ref=ST.db.collection("data/users/"+ST.uid).doc(key);if(data===null)await ref.delete();else await ref.set(JSON.parse(JSON.stringify(data)));setSync("db")}catch(e){setSync("error")}}pumping=false}
+function saveProg(id){LS.set("prog",ST.prog);remote("p_"+safeKey(id),Object.assign({id},ST.prog[id]))}
+function saveMeta(){LS.set("meta",ST.meta);remote("meta",ST.meta)}
+function saveCustomItem(o){ST.custom=ST.custom.filter(c=>c.id!==o.id).concat([o]);LS.set("custom",ST.custom);remote("c_"+safeKey(o.id),o)}
+function saveEdit(id){LS.set("edits",ST.edits);remote("x_"+safeKey(id),{id,edit:ST.edits[id]||null})}
+function setSync(s){const el=$("#sync");el.dataset.s=s;el.textContent=s==="db"?"Saved to your account":s==="error"?"Last save to your account failed; kept in this browser":s==="connecting"?"Connecting…":"Saved in this browser"}
+async function initDb(){
+  setSync("connecting");
+  const [db,user]=await Promise.all([cuse("db"),cuse("user")]);
+  let uid=null;if(user){try{uid=await user.id()}catch(e){}}
+  if(!db||!uid){setSync("local");return}
+  let snap;try{snap=await Promise.race([db.collection("data/users/"+uid).get(),new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),10000))])}catch(e){setSync("local");return}
+  ST.db=db;ST.uid=uid;const seen=new Set();
+  snap.docs.forEach(d=>{const k=d.id,v=d.data()||{};seen.add(k);
+    if(k.startsWith("p_")&&v.id){const l=ST.prog[v.id];if(!l||(v.last||0)>=(l.last||0)){const c=Object.assign({},v);delete c.id;ST.prog[v.id]=c}}
+    else if(k.startsWith("c_")){if(v.id&&!ST.custom.find(c=>c.id===v.id))ST.custom.push(v)}
+    else if(k.startsWith("x_")){if(v.id&&v.edit&&!ST.edits[v.id])ST.edits[v.id]=v.edit}
+    else if(k.startsWith("e_")){if(!ST.essays.find(e=>e.ts===v.ts))ST.essays.push(v)}
+    else if(k==="meta"){for(const dd in v.days||{})ST.meta.days[dd]=Math.max(ST.meta.days[dd]||0,v.days[dd]);ST.meta.reciteBest=Math.max(ST.meta.reciteBest||0,v.reciteBest||0);
+      ST.meta.limits=Object.assign({},v.limits,ST.meta.limits);ST.meta.plan=Object.assign({},v.plan,ST.meta.plan);if(v.retention)ST.meta.retention=v.retention;
+      if(v.run){ST.meta.run.pos=Object.assign({},v.run.pos,ST.meta.run.pos);}if(v.newDay&&v.newDay.d===dkey()&&(!ST.meta.newDay||ST.meta.newDay.d!==dkey()))ST.meta.newDay=v.newDay}});
+  for(const id in ST.prog)if(!seen.has("p_"+safeKey(id)))remote("p_"+safeKey(id),Object.assign({id},ST.prog[id]));
+  ST.custom.forEach(c=>{if(!seen.has("c_"+safeKey(c.id)))remote("c_"+safeKey(c.id),c)});
+  for(const id in ST.edits)if(!seen.has("x_"+safeKey(id)))remote("x_"+safeKey(id),{id,edit:ST.edits[id]});
+  ST.essays.forEach(e=>{if(!seen.has("e_"+e.ts))remote("e_"+e.ts,e)});
+  remote("meta",ST.meta);ST.essays.sort((a,b)=>b.ts-a.ts);
+  ["prog","custom","essays","edits","meta"].forEach(k=>LS.set(k,ST[k]));
+  registerCustom();applyEdits();setSync("db");if(!S.session)render();else renderNav();
+}
+
+/* ───────── FSRS scheduling ───────── */
+const W=[0.4872,1.4003,3.7145,13.8206,5.1618,1.2298,0.8975,0.031,1.6474,0.1367,1.0461,2.1072,0.0793,0.3246,1.587,0.2272,2.8755];
+const DECAY=-0.5,FACTOR=19/81;
+const D0=g=>clamp(W[4]-W[5]*(g-3),1,10);
+function retr(p,t){if(!p||!p.S)return 0;const el=Math.max(0,((t||now())-(p.last||now()))/DAY);return Math.pow(1+FACTOR*el/p.S,DECAY)}
+function ivlFor(S){const r=ST.meta.retention||.9;return S/FACTOR*(Math.pow(r,1/DECAY)-1)}
+function nextState(p,g){
+  let S,D;
+  if(!p||!p.S){S=W[g-1];D=D0(g)}
+  else{const R=retr(p);D=clamp(W[7]*D0(4)+(1-W[7])*(p.D-W[6]*(g-3)),1,10);
+    if(g===1)S=Math.min(p.S,W[11]*Math.pow(D,-W[12])*(Math.pow(p.S+1,W[13])-1)*Math.exp(W[14]*(1-R)));
+    else S=p.S*(1+Math.exp(W[8])*(11-D)*Math.pow(p.S,-W[9])*(Math.exp(W[10]*(1-R))-1)*(g===2?W[15]:1)*(g===4?W[16]:1))}
+  let days=g===1?10/1440:Math.max(1,Math.round(ivlFor(S)));
+  return{S,D,days:Math.min(days,36500)}}
+const fmtIvl=d=>d<1/24?Math.max(1,Math.round(d*1440))+"m":d<1?Math.round(d*24)+"h":d<45?Math.round(d)+"d":d<365?Math.round(d/30)+"mo":(d/365).toFixed(1)+"y";
+function gradeItem(id,g){
+  const it=BY[id],p0=ST.prog[id],n=nextState(p0,g),t=now();
+  const p={S:+n.S.toFixed(4),D:+n.D.toFixed(3),last:t,due:t+n.days*DAY,reps:(p0?p0.reps||0:0)+1,lapses:(p0?p0.lapses||0:0)+(g===1&&p0?1:0),hist:((p0&&p0.hist)||[]).slice(-14).concat([[t,g]])};
+  if(!p0&&it){const d=dkey();if(!ST.meta.newDay||ST.meta.newDay.d!==d)ST.meta.newDay={d};ST.meta.newDay[it.room]=(ST.meta.newDay[it.room]||0)+1}
+  ST.prog[id]=p;ST.meta.days[dkey()]=(ST.meta.days[dkey()]||0)+1;saveProg(id);saveMeta()}
+const HELD=21;
+function statusOf(id){const p=ST.prog[id];if(!p)return"new";if(p.due<=now())return"due";return p.S>=HELD?"held":"learning"}
+function limitFor(r){return ST.meta.limits[r]??ROOMS[r].limit}
+function newToday(r){const n=ST.meta.newDay;return n&&n.d===dkey()?(n[r]||0):0}
+function inScope(it,f){return(!f.decks||!f.decks.size||f.decks.has(it.deck))&&(!f.dom||it.dom===f.dom)}
+function buildQueue(rooms,f){f=f||{};
+  const t=now(),due=[],fresh={};
+  ITEMS.forEach(it=>{if(!rooms.includes(it.room)||!inScope(it,f))return;const p=ST.prog[it.id];
+    if(p){if(p.due<=t)due.push(it)}else(fresh[it.room+"|"+it.deck]=fresh[it.room+"|"+it.deck]||[]).push(it)});
+  due.sort((a,b)=>retr(ST.prog[a.id],t)-retr(ST.prog[b.id],t));
+  const nw=[];rooms.forEach(r=>{let left=limitFor(r)-newToday(r);const ks=shuffle(Object.keys(fresh).filter(k=>k.startsWith(r+"|")));let i=0;
+    while(left>0&&ks.some(k=>fresh[k].length)){const k=ks[i%ks.length];if(fresh[k].length){nw.push(fresh[k].shift());left--}i++}});
+  const out=[];let a=0,b=0;while(a<due.length||b<nw.length){for(let k=0;k<3&&a<due.length;k++)out.push(due[a++]);if(b<nw.length)out.push(nw[b++])}
+  return out.map(i=>i.id)}
+function counts(filterFn){const t=now();let due=0,fresh=0,total=0,held=0,started=0;ITEMS.forEach(it=>{if(!filterFn(it))return;total++;const p=ST.prog[it.id];if(!p)fresh++;else{started++;if(p.due<=t)due++;if(p.S>=HELD)held++}});return{due,fresh,total,held,started}}
+const roomCounts=(r,f)=>{const c=counts(it=>it.room===r&&inScope(it,f||{}));c.newAvail=Math.max(0,Math.min(c.fresh,limitFor(r)-newToday(r)));return c};
+function totalDue(){return["verbatim","structural","factual","languages"].reduce((s,r)=>{const c=roomCounts(r);return s+c.due+c.newAvail},0)}
+
+/* ───────── checking ───────── */
+function normTok(t,strict){let s=t.normalize("NFC").toLowerCase().replace(/[’'᾽ʼ`]/g,"'");if(!strict){s=s.normalize("NFD").replace(/\p{M}/gu,"").replace(/j/g,"i").replace(/v/g,"u")}
+  return s.replace(/ς/g,"σ").replace(/[^\p{L}\p{N}']/gu,"").replace(/^'+|'+$/g,"")}
+function recDiff(orig,typed,strict){
+  const A=orig.split(/\s+/).map(t=>({raw:t,n:normTok(t,strict)})).filter(w=>w.n),B=typed.split(/\s+/).map(t=>({raw:t,n:normTok(t,strict)})).filter(w=>w.n);
+  const n=A.length,m=B.length,dp=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=A[i].n===B[j].n?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  let ops=[],i=0,j=0;while(i<n&&j<m){if(A[i].n===B[j].n){ops.push({t:"=",a:A[i]});i++;j++}else if(dp[i+1][j]>=dp[i][j+1]){ops.push({t:"-",a:A[i]});i++}else{ops.push({t:"+",b:B[j]});j++}}
+  while(i<n)ops.push({t:"-",a:A[i++]});while(j<m)ops.push({t:"+",b:B[j++]});
+  const out=[];for(let k=0;k<ops.length;k++){const o=ops[k],q=ops[k+1];
+    if(q&&((o.t==="-"&&q.t==="+")||(o.t==="+"&&q.t==="-"))){const a=o.t==="-"?o.a:q.a,b=o.t==="+"?o.b:q.b;if(a.n.length>3&&lev(a.n,b.n)<=Math.max(1,Math.floor(a.n.length/6))){out.push({t:"~",a,b});k++;continue}}
+    out.push(o)}
+  const exact=out.filter(o=>o.t==="=").length,near=out.filter(o=>o.t==="~").length,miss=out.filter(o=>o.t==="-").length,extra=out.filter(o=>o.t==="+").length;
+  return{ops:out,exact,near,miss,extra,total:n,acc:n?(exact+near*.5)/Math.max(n,exact+near+miss+extra*.5):0}}
+function renderDiff(text,d){
+  const lines=text.split("\n");let k=0;const ops=d.ops;let html="";
+  const take=()=>{let s="";while(k<ops.length&&ops[k].t==="+"){s+=`<span class="w extra">${esc(ops[k].b.raw)}</span> `;k++}return s};
+  lines.forEach((ln,li)=>{ln.split(/\s+/).filter(Boolean).forEach(raw=>{if(!normTok(raw,false)&&!normTok(raw,true)){html+=esc(raw)+" ";return}
+      html+=take();const o=ops[k];if(!o){html+=esc(raw)+" ";return}
+      if(o.t==="=")html+=`<span class="w">${esc(raw)}</span> `;else if(o.t==="-")html+=`<span class="w miss">${esc(raw)}</span> `;else if(o.t==="~")html+=`<span class="w near" title="You wrote: ${esc(o.b.raw)}">${esc(raw)}<sup>${esc(o.b.raw)}</sup></span> `;k++});
+    if(li<lines.length-1)html+="<br>"});
+  return html+take()}
+function firstLetters(text){return text.normalize("NFC").split("\n").map(l=>l.split(/(\s+)/).map(w=>{const m=w.match(/\p{L}/u);if(!m)return w;const i=m.index;return w.slice(0,i+1)+w.slice(i+1).replace(/\p{L}/gu,"·")}).join("")).join("\n")}
+function parseDate(s){s=String(s);return{nums:(s.match(/\d+/g)||[]).map(Number),bc:/b\.?\s?c\.?|bce\b/i.test(s)||/^\s*[-−]/.test(s),approx:/\bc\.\s?/i.test(s)}}
+function cellOk(user,ans,strict){
+  const u=user.trim();if(!u)return false;
+  return alts(ans).some(a=>{
+    if(strict)return normTok(u.replace(/\s+/g,""),true)===normTok(a.replace(/\s+/g,""),true);
+    if(sym(u)===sym(a)||tight(u)===tight(a))return true;
+    const pa=plain(a),pu=plain(u);if(!pa)return sym(u)===sym(a);
+    if(pa.length>5&&lev(pa,pu)<=1)return true;
+    if(pa.length>14){const aw=pa.split(" ").filter(w=>w.length>3),uw=new Set(pu.split(" "));return aw.length&&aw.filter(w=>uw.has(w)).length/aw.length>=.7}
+    return false})}
+function isLong(it){return it.kind==="fact"&&!it.date&&!it.exact&&alts(it.answer)[0].length>44}
+function checkAnswer(it,input){
+  const v=input.trim();if(!v)return{ok:false,partial:false};
+  if(it.kind==="element"){const toks=v.split(/[\s,·;/–-]+/).filter(Boolean),e=it.el;
+    const sy=toks.some(t=>t.toLowerCase()===e.sym.toLowerCase()),names=[e.name.toLowerCase()].concat(ELALT[e.name]||[]);
+    const nm=toks.some(t=>names.some(n=>lev(t.toLowerCase(),n)<=(n.length>6?1:0)));return{ok:sy&&nm,partial:sy!==nm}}
+  if(it.date){const a=parseDate(it.answer),u=parseDate(v);if(!u.nums.length)return{ok:false};const tol=a.approx?5:0;
+    const numsOk=a.nums.length===u.nums.length&&a.nums.every((n,i)=>Math.abs(n-u.nums[i])<=tol),firstOk=Math.abs(a.nums[0]-u.nums[0])<=tol,eraOk=a.bc===u.bc;
+    return{ok:numsOk&&eraOk,partial:(firstOk&&eraOk&&!numsOk)||(numsOk&&!eraOk),note:numsOk&&!eraOk?(a.bc?"Right number, but it is BC.":"Right number, but it is AD."):""}}
+  if(it.kind==="vocab"){if(it._dir==="lemma"){const l=plain(it.lemma.split(",")[0]),u=plain(v);return{ok:u===l||(l.length>5&&lev(u,l)<=1),partial:false}}
+    const senses=it.gloss.split(/[,;]/).map(s=>plain(s.replace(/\(.*?\)/g,"").replace(/^\s*(to|the|a|an|pl|pass|as noun)\s+/i,""))).filter(Boolean);
+    const us=v.split(/[,;/]|\bor\b/).map(s=>plain(s.replace(/^\s*(to|the|a|an)\s+/i,""))).filter(Boolean);
+    const ok=us.some(u=>senses.some(s=>s===u||(s.length>4&&lev(s,u)<=1)||(u.length>3&&(" "+s+" ").includes(" "+u+" "))));return{ok,partial:false}}
+  if(it.kind==="parse"){const opts=v.split(/;|\bor\b/).map(x=>ptoks(x)).filter(s=>s.size);const cands=it.descs.map(d=>ptoks(d,true)).filter(c=>c.size);
+    const hit=cands.filter(c=>opts.some(o=>[...c].every(x=>o.has(x))));const wrong=opts.filter(o=>!cands.some(c=>[...c].every(x=>o.has(x))));
+    return{ok:hit.length===cands.length&&!wrong.length,partial:hit.length>0,note:hit.length&&hit.length<cands.length?`You found ${hit.length} of ${cands.length} possible parses.`:wrong.length&&hit.length?"One of your parses is wrong.":""}}
+  return{ok:cellOk(v,it.answer,!!it.exact&&false),partial:false}}
+
+/* ───────── Claude and connectors ───────── */
+let SAMPLE=null,MCP=null;
+cuse("sample").then(s=>{SAMPLE=s;if(s&&!S.session)render()});
+cuse("mcp").then(m=>{MCP=m;if(m&&S.view==="import"&&!S.session)render()});
+async function ask(input,opts,onText){
+  if(!SAMPLE)throw{code:"unavailable",message:"Claude is not available in this view."};
+  const r=await SAMPLE(input,Object.assign({modelTier:"default",cache:false,onText:onText?u=>onText(u.text):undefined},opts||{}));return r.text}
+async function askJson(input,opts){if(!SAMPLE)throw{code:"unavailable",message:"Claude is not available in this view."};return SAMPLE.json(input,Object.assign({modelTier:"default",cache:false},opts||{}))}
+function claudeErr(e){const c=e&&e.code;return c==="not_granted"?"You declined Claude for this page. Use the self-check instead, or allow Claude in the artifact's permissions.":c==="rate_limited"?"Claude is rate limited just now. Try again in a minute.":c==="unavailable"?"Claude is not available in this view.":"Claude could not answer: "+esc((e&&e.message)||"unknown error")}
+function mcpErr(e,server){const c=e&&e.code;return({needs_reauth:`${server} needs reconnecting. Reconnect it in claude.ai Settings → Connectors.`,server_not_connected:`${server} is not connected for you. Add it in claude.ai Settings → Connectors.`,selection_required:`Choose which ${server} connector to use when claude.ai asks, then try again.`,not_in_manifest:`${server} is turned off for this page. Allow it from the artifact's Permissions menu.`,approval_required:`Reading from ${server} needs your approval. Click again and allow it when asked.`,blocked_by_policy:`Your organisation's policy blocks this ${server} tool.`,tool_error:`${server} reported an error: ${esc((e&&e.message)||"")}`,server_unavailable:`${server} did not answer in time. Try again shortly.`})[c]||`${server} call failed (${esc(c||"error")}). You can paste the text instead.`}
+const gradeFrom=t=>{const m=/GRADE:\s*([1-4])/i.exec(t||"");return m?+m[1]:null};
+const stripGrade=t=>String(t||"").replace(/GRADE:.*$/im,"").trim();
+function itemContext(it){if(!it)return"";
+  if(it.kind==="reconstruct")return`${it.title} (${it.source||""}). Canonical points:\n${it.points.map((p,i)=>`${i+1}. ${p}`).join("\n")}`;
+  if(it.kind==="recite"||it.kind==="translate")return`${it.title} (${it.source||""}):\n${it.text}`;
+  if(it.kind==="table")return`${it.title}: ${it.rows.map(r=>r.join(" / ")).join("; ")}`;
+  if(it.kind==="seq")return`${it.title}: ${it.items.map(x=>alts(x)[0]).join(", ")}`;
+  return`${it.title}: ${it.answer||it.gloss||""}`}
+
+/* ───────── state + routing ───────── */
+const VIEWS=["today","verbatim","structural","factual","languages","generative","curriculum","import","table","library"];
+const S={view:"today",session:null,scope:{},gen:null,tbl:{mode:"explore",sel:null},lib:{q:"",room:"",dom:"",form:"verbatim",edit:null},imp:{src:"paste"},build:{dom:"philosophy"},runTr:""};
+function go(v){location.hash=v}
+function readHash(){const h=location.hash.slice(1);S.view=VIEWS.includes(h)?h:"today";S.session=null;render();window.scrollTo(0,0)}
+window.addEventListener("hashchange",readHash);
+function renderNav(){
+  const link=(k,label,c,cnt)=>`<a href="#${k}" style="--c:${c}" ${S.view===k&&!S.session?'aria-current="page"':""}><i></i><b>${label}</b><small>${cnt??""}</small></a>`;
+  const due=r=>{const c=roomCounts(r);return c.due+c.newAvail||""};
+  const pc=counts(it=>it.kind==="element");
+  $("#nav").innerHTML=link("today","Today","var(--ink)",totalDue()||"")+`<div class="lbl">Memory rooms</div>`+
+    ["verbatim","structural","factual","languages"].map(r=>link(r,ROOMS[r].name,ROOMS[r].c,due(r))).join("")+link("generative","Generative",ROOMS.generative.c,ST.essays.length||"")+
+    `<div class="lbl">Canon</div>`+link("curriculum","Curriculum","var(--generative)","")+link("import","From your work","var(--generative)","")+link("table","Periodic table","var(--factual)",pc.held+"/118")+link("library","Library","var(--muted)",ITEMS.length)}
+function render(){
+  document.body.dataset.room=S.session?(BY[S.session.queue[S.session.i]]||{}).room||S.view:S.view;
+  renderNav();const m=$("#main");
+  if(S.session){m.innerHTML=renderSession();bindSession();return}
+  const V={today:[viewToday,bindToday],verbatim:[viewRoom,bindRoom],structural:[viewRoom,bindRoom],factual:[viewRoom,bindRoom],languages:[viewRoom,bindRoom],generative:[viewGen,bindGen],curriculum:[viewCurr,bindCurr],import:[viewImport,bindImport],table:[viewTable,bindTable],library:[viewLibrary,bindLibrary]}[S.view];
+  m.innerHTML=V[0]();V[1]()}
+const yes=(f,...a)=>{try{f&&f(...a)}catch(e){console.error(e)}};
+function on(sel,ev,fn){$$(sel).forEach(el=>el.addEventListener(ev,fn))}
+
+/* ───────── Today ───────── */
+function viewToday(){
+  const d=new Date(),tot=totalDue(),t=now();
+  const started=Object.keys(ST.prog).filter(id=>BY[id]);const R=started.length?started.reduce((s,id)=>s+retr(ST.prog[id],t),0)/started.length:0;
+  const held=started.filter(id=>ST.prog[id].S>=HELD).length;
+  const tiles=Object.keys(ROOMS).map(r=>{const c=r==="generative"?null:roomCounts(r);return`<button class="tile" data-go="${r}" style="--c:${ROOMS[r].c}">
+    <span class="tag" style="color:${ROOMS[r].c}">${r==="generative"?"Examined":r==="languages"?"In the original":"Memory"}</span><h3>${ROOMS[r].name}</h3><p>${ROOMS[r].desc}</p>
+    ${c?`<div class="counts"><span><b>${c.due}</b> due</span><span><b>${c.newAvail}</b> new</span><span><b>${c.held}</b>/${c.total} held</span></div>`:`<div class="counts"><span><b>${ST.essays.length}</b> examined</span></div>`}</button>`}).join("");
+  const heat=[];const start=new Date();start.setDate(start.getDate()-83-start.getDay());
+  for(let i=0;i<84+d.getDay()+1;i++){const x=new Date(start);x.setDate(start.getDate()+i);const n=ST.meta.days[dkey(x)]||0;heat.push(`<i data-l="${n?n<15?1:n<40?2:3:0}" title="${dkey(x)}: ${n}"></i>`)}
+  const streak=(()=>{let s=0;const x=new Date();if(!ST.meta.days[dkey(x)])x.setDate(x.getDate()-1);while(ST.meta.days[dkey(x)]){s++;x.setDate(x.getDate()-1)}return s})();
+  const weak=started.filter(id=>ST.prog[id].reps>1).sort((a,b)=>retr(ST.prog[a],t)-retr(ST.prog[b],t)).slice(0,5);
+  const learnedToday=started.filter(id=>{const h=ST.prog[id].hist||[];return h.length&&dkey(new Date(h[0][0]))===dkey()&&["recite","reconstruct","translate","seq","table"].includes(BY[id].kind)});
+  const draw=pickGenItem();
+  return`<div class="section">
+    <div><span class="eyebrow">${d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</span>
+    <h2 class="h2">${tot?`${tot} things to recall today`:"Nothing due. The palace is in order."}</h2>
+    <p class="lede">One session interleaves all four memory rooms. Order is by forgetting: what you are most likely to have lost comes first.</p></div>
+    <div class="row"><button class="btn primary" id="begin" ${tot?"":"disabled"}>Begin today's session</button>
+      <span class="muted">${started.length} started · ${held} held 3+ weeks · predicted recall now <b class="mono">${started.length?Math.round(R*100)+"%":"—"}</b> · ${streak?streak+"-day run":"no run yet"}</span></div>
+    <div class="tiles">${tiles}</div>
+    ${learnedToday.length?`<div class="card"><div class="meta"><span class="tag" style="color:var(--generative)">Use it now</span><span>Acquire, then immediately operate on it</span></div><h2>You learned ${learnedToday.length} new structure${learnedToday.length>1?"s":""} today</h2>
+      <div class="row">${learnedToday.slice(0,6).map(id=>`<button class="chip" data-use="${esc(id)}">${esc(BY[id].title)}</button>`).join("")}</div></div>`:""}
+    ${draw?`<div class="card"><div class="meta"><span class="tag" style="color:var(--generative)">Today's draw</span><span>${esc(PROBES[draw.probe].q)}</span></div>
+      <h2>${esc(PROBES[draw.probe].name)}: ${esc(draw.title)}</h2><div class="row"><button class="btn" id="take-draw">Take it</button></div></div>`:""}
+    ${weak.length?`<div><span class="eyebrow" style="color:var(--muted)">Most at risk</span><div class="lib">${weak.map(id=>`<div class="item"><span class="r" style="--c:${ROOMS[BY[id].room].c}">${ROOMS[BY[id].room].name}</span><span class="t"><b>${esc(BY[id].title)}</b><small>${esc(BY[id].deck)}</small></span><span class="st">${Math.round(retr(ST.prog[id],t)*100)}% recall</span></div>`).join("")}</div></div>`:""}
+    <div><span class="eyebrow" style="color:var(--muted)">Last twelve weeks</span><div class="heat" style="margin-top:8px">${heat.join("")}</div></div>
+    <details><summary class="muted">Settings</summary><div class="row" style="margin-top:10px;align-items:flex-end">${["verbatim","structural","factual","languages"].map(r=>`<label class="field" style="width:120px">New ${ROOMS[r].name}/day<input type="number" min="0" max="200" id="lim-${r}" value="${limitFor(r)}"></label>`).join("")}
+      <label class="field" style="width:150px">Target recall<select id="ret">${[.8,.85,.9,.93,.95].map(x=>`<option value="${x}" ${ST.meta.retention==x?"selected":""}>${Math.round(x*100)}%</option>`).join("")}</select></label></div>
+      <p class="muted small">Scheduling uses FSRS: each card's stability and difficulty are estimated from your grades, and it returns when predicted recall falls to the target.</p></details></div>`}
+let TODAY_DRAW=null;
+function bindToday(){
+  $("#begin")?.addEventListener("click",()=>startSession(["verbatim","structural","factual","languages"]));
+  on("[data-go]","click",e=>go(e.currentTarget.dataset.go));
+  on("[data-use]","click",e=>{S.gen=newGen(e.currentTarget.dataset.use);go("generative")});
+  $("#take-draw")?.addEventListener("click",()=>{S.gen=newGen(TODAY_DRAW.id,TODAY_DRAW.probe);go("generative")});
+  ["verbatim","structural","factual","languages"].forEach(r=>$("#lim-"+r)?.addEventListener("change",e=>{ST.meta.limits[r]=Math.max(0,+e.target.value||0);saveMeta();renderNav()}));
+  $("#ret")?.addEventListener("change",e=>{ST.meta.retention=+e.target.value;saveMeta()});
+}
+
+/* ───────── Room ───────── */
+function viewRoom(){
+  const r=S.view,sc=S.scope[r]||(S.scope[r]={decks:new Set()}),c=roomCounts(r,sc);
+  const decks=[...new Set(ITEMS.filter(i=>i.room===r).map(i=>i.deck))];
+  const chips=decks.map(d=>{const k=roomCounts(r,{decks:new Set([d])});return`<button class="chip" data-deck="${esc(d)}" aria-pressed="${sc.decks.has(d)}">${esc(d)} <small>${k.due?k.due+" due · ":""}${k.held}/${k.total}</small></button>`}).join("");
+  return`<div class="section"><div><span class="eyebrow">Room</span><h2 class="h2">${ROOMS[r].name}</h2><p class="lede">${ROOMS[r].desc}</p></div>
+    <div class="row">${chips}</div><p class="muted small" style="margin:0">${sc.decks.size?"Only the selected decks will be drawn.":"All decks are drawn. Select decks to narrow the session."}</p>
+    <div class="row"><button class="btn primary" id="start" ${c.due+c.newAvail?"":"disabled"}>Start: ${c.due} due, ${c.newAvail} new</button>
+    <button class="btn" id="cram">Drill 20 from the selection</button><span class="muted">${c.held} of ${c.total} held three weeks or more</span></div>
+    ${r==="languages"?runningPanel():""}</div>`}
+function bindRoom(){const r=S.view,sc=S.scope[r];
+  on("[data-deck]","click",e=>{const d=e.currentTarget.dataset.deck;sc.decks.has(d)?sc.decks.delete(d):sc.decks.add(d);render()});
+  $("#start")?.addEventListener("click",()=>startSession([r],sc));
+  $("#cram")?.addEventListener("click",()=>{const ids=shuffle(ITEMS.filter(i=>i.room===r&&inScope(i,sc))).slice(0,20).map(i=>i.id);startSession([r],sc,ids)});
+  if(r==="languages")bindRunning()}
+
+/* running text: one long text, a sentence at a time */
+function sentences(t){return t.replace(/\s+/g," ").trim().split(/(?<=[.?!;·])\s+(?=[\p{Lu}\p{Ll}])/u).filter(Boolean)}
+function runningPanel(){
+  const R=RUNNING_TEXTS.find(x=>x.id===ST.meta.run.active)||RUNNING_TEXTS[0];const ss=sentences(R.text),pos=Math.min(ST.meta.run.pos[R.id]||0,ss.length);
+  const cur=ss[pos];
+  return`<div class="card" id="run"><div class="meta"><span class="tag">Running text</span><span>One text, translated a sentence a day, with as few aids as you can bear</span></div>
+   <div class="row"><select id="run-pick" style="width:auto;max-width:100%">${RUNNING_TEXTS.map(x=>`<option value="${esc(x.id)}" ${x.id===R.id?"selected":""}>${esc(x.title)}</option>`).join("")}</select><span class="mono muted">${pos}/${ss.length} sentences</span><span class="grow"></span><a class="btn ghost" href="#import">Add a text from your work</a></div>
+   <div class="progress"><i style="width:${ss.length?pos/ss.length*100:0}%"></i></div>
+   ${cur?`${pos?`<p class="muted small" style="margin:0">Previous: <span lang="${R.lang}">${esc(ss[pos-1])}</span></p>`:""}<p class="text passage" lang="${R.lang}">${esc(cur)}</p>
+   <textarea id="run-tr" rows="3" placeholder="Your translation. Render every case, tense and particle.">${esc(S.runTr)}</textarea>
+   <div class="row"><button class="btn ghost" id="run-back" ${pos?"":"disabled"}>Back one</button><span class="grow"></span><button class="btn" id="run-skip">Mark done without checking</button><button class="btn primary" id="run-go" ${SAMPLE?"":"disabled"}>Examine and advance</button></div><div id="run-out"></div>`
+   :`<p class="ok">Finished. Choose another text or add one from your work.</p>`}</div>`}
+function bindRunning(){
+  const R=RUNNING_TEXTS.find(x=>x.id===ST.meta.run.active)||RUNNING_TEXTS[0];
+  $("#run-pick")?.addEventListener("change",e=>{ST.meta.run.active=e.target.value;S.runTr="";saveMeta();render()});
+  $("#run-tr")?.addEventListener("input",e=>S.runTr=e.target.value);
+  const adv=d=>{ST.meta.run.pos[R.id]=Math.max(0,(ST.meta.run.pos[R.id]||0)+d);S.runTr="";saveMeta()};
+  $("#run-back")?.addEventListener("click",()=>{adv(-1);render()});
+  $("#run-skip")?.addEventListener("click",()=>{adv(1);ST.meta.days[dkey()]=(ST.meta.days[dkey()]||0)+1;render()});
+  $("#run-go")?.addEventListener("click",async e=>{const tr=S.runTr.trim();if(!tr)return;e.target.disabled=true;const ss=sentences(R.text),pos=ST.meta.run.pos[R.id]||0;
+    const ok=await examineTranslation({lang:R.lang,text:ss[pos],title:R.title,context:ss.slice(Math.max(0,pos-2),pos).join(" ")},tr,"none",$("#run-out"));
+    if(ok){adv(1);ST.meta.days[dkey()]=(ST.meta.days[dkey()]||0)+1;saveMeta();const b=document.createElement("button");b.className="btn primary";b.textContent="Next sentence";b.onclick=()=>render();$("#run-out").append(b)}else e.target.disabled=false})}
+
+/* ───────── Session ───────── */
+function startSession(rooms,sc,ids){const q=ids||buildQueue(rooms,sc);if(!q.length)return;S.session={queue:q,i:0,rooms,sc,done:0,tally:{1:0,2:0,3:0,4:0},learned:[]};setupCard();render();window.scrollTo(0,0)}
+function setupCard(){const s=S.session,id=s.queue[s.i],it=BY[id];if(!it)return;const p=ST.prog[id];
+  s.phase=!p&&["recite","reconstruct","fact","seq","table","vocab","element"].includes(it.kind)?"study":"ask";
+  s.hint=false;s.aid="none";s.result=null;s.t0=now();s.answer="";s.claude=null;s.cells={};s.cellsDraft={};s.order=[];
+  s.mode=it.kind==="recite"?defaultReciteMode(it,p):it.kind==="reconstruct"?(it.ordered&&(!p||p.S<4)?"order":"free"):null;
+  if(it.kind==="vocab")it._dir=(p?(p.reps||0):0)%2===0?"meaning":"lemma";
+  if(s.mode==="order")s.shuf=shuffle(it.points.map((_,i)=>i));
+  if(it.kind==="recite")s.cloze=clozeSet(it,p);}
+function defaultReciteMode(it,p){const lines=it.text.split("\n").length,words=it.text.split(/\s+/).length;if(words<6)return"full";if(!p||p.S<2)return"cloze";if(lines>=4&&p.S<8)return"lines";return"full"}
+function clozeSet(it,p){const words=it.text.split(/\s+/);const frac=!p?.35:p.S<1?.5:.7;const idx=words.map((w,i)=>i).filter(i=>normTok(words[i],false).length>1);return new Set(shuffle(idx).slice(0,Math.max(1,Math.round(idx.length*frac))))}
+function gradeBar(id,sugg,cap){const p=ST.prog[id],L=["","Again","Hard","Good","Easy"];
+  return`<div class="grades" role="group" aria-label="How well did you recall it?">${[1,2,3,4].map(g=>`<button data-grade="${g}" class="${g===sugg?"sugg":""}" ${cap&&g>cap?'title="Above what the help you used allows"':""}><b>${L[g]}</b><small>${fmtIvl(nextState(p,g).days)}</small><kbd>${g}</kbd></button>`).join("")}</div>`}
+const tableEl=(it,s,reveal)=>`<div class="tbl-wrap"><table class="grid" lang="${it.lang||""}"><thead><tr>${it.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${it.rows.map((r,ri)=>`<tr><td class="rh">${esc(r[0])}</td>${r.slice(1).map((c,ci)=>{const k=ri+"-"+ci,st=reveal?s.cells[k]:null;
+  return`<td class="${st?st.ok?"ok":"bad":""}"><input type="text" data-cell="${k}" value="${esc(st?st.v:(s.cellsDraft||{})[k]||"")}" ${reveal?"readonly":""} autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="${esc(r[0]+", "+it.cols[ci+1])}">${st&&!st.ok?`<span class="ans">${esc(alts(c).join(" / "))}<button data-accept="${k}">I had it</button></span>`:""}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`;
+function renderSession(){
+  const s=S.session;if(s.i>=s.queue.length)return renderDone();
+  const id=s.queue[s.i],it=BY[id],R=ROOMS[it.room],p=ST.prog[id],pct=Math.round(s.i/s.queue.length*100),lang=it.lang||"";
+  const head=`<div class="row"><span class="eyebrow">${R.name} · ${s.i+1} of ${s.queue.length}</span><span class="grow"></span><button class="btn ghost" id="skip">Skip</button><button class="btn ghost" id="end">End session</button></div><div class="progress"><i style="width:${pct}%"></i></div>`;
+  const meta=`<div class="meta"><span class="tag">${esc(it.deck)}</span>${it.source?`<span>${esc(it.source)}</span>`:""}${it.unverified?`<span class="badge warn">check wording against an edition</span>`:""}${p?`<span class="mono">recall ${Math.round(retr(p)*100)}% · stability ${fmtIvl(p.S)}</span>`:`<span class="mono">new</span>`}</div>`;
+  let body="";
+  if(it.kind==="recite"){
+    const opening=it.text.split(/\s+/).slice(0,2).join(" ");
+    if(s.phase==="study")body=`<h2>${esc(it.title)}</h2>${it.prompt?`<p class="prompt muted">${esc(it.prompt)}</p>`:""}<p class="text passage" lang="${lang}">${esc(it.text)}</p>
+      <p class="muted small" style="margin:0">Read it aloud twice, attending to where each line turns. Then fill the gaps from memory.</p><div class="row"><button class="btn primary" id="tome">Test me</button></div>`;
+    else if(s.phase==="ask"){const modes=`<div class="seg" role="group" aria-label="Recitation mode">${[["cloze","Gaps"],["lines","Alternate lines"],["initials","First letters"],["full","Full recall"]].filter(([k])=>k!=="lines"||it.text.split("\n").length>=3).map(([k,l])=>`<button data-mode="${k}" aria-pressed="${s.mode===k}">${l}</button>`).join("")}</div>`;
+      let inner="";
+      if(s.mode==="cloze"){let wi=0;inner=`<div class="text passage" lang="${lang}">${it.text.split("\n").map(line=>line.split(/\s+/).filter(Boolean).map(w=>{const i=wi++;return s.cloze.has(i)?`<input class="cz" data-cz="${i}" size="${Math.max(3,w.length)}" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="missing word">`:esc(w)}).join(" ")).join("<br>")}</div>`}
+      else if(s.mode==="lines"){const L=it.text.split("\n");inner=`<div class="text passage" lang="${lang}">${L.map((l,i)=>i%2===0?`<div>${esc(l)}</div>`:`<input class="altline cz" data-line="${i}" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="line ${i+1}">`).join("")}</div>`}
+      else inner=`${it.deck!=="Maxims"&&s.mode==="full"?`<p class="muted" style="margin:0">Begins: <span class="text" lang="${lang}">${esc(opening)}…</span></p>`:""}${s.mode==="initials"?`<pre class="text passage" lang="${lang}">${esc(firstLetters(it.text))}</pre>`:""}<textarea id="ans" class="text" lang="${lang}" rows="${Math.min(14,it.text.split("\n").length+3)}" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Write it out…">${esc(s.answer)}</textarea>`;
+      body=`<h2>${esc(it.title)}</h2><p class="prompt">${esc(it.prompt||"Recite from memory.")}</p><div class="row">${modes}<span class="grow"></span><label class="check"><input type="checkbox" id="strict" ${s.strict?"checked":""}> Count accents and u/v, i/j</label></div>${inner}<div class="row"><span class="grow"></span><button class="btn primary" id="check">Check</button></div>`}
+    else{const d=s.result,cap=s.mode==="full"?0:s.mode==="initials"||s.mode==="lines"?2:2;const sugg=Math.min(d.acc>=.99?3:d.acc>=.9?2:1,cap||4);
+      body=`<h2>${esc(it.title)}</h2><div class="score"><span class="pct ${d.acc>=.99?"ok":d.acc>=.9?"warn":"bad"}">${Math.round(d.acc*100)}%</span><span class="muted mono">${d.exact}/${d.total} exact · ${d.near} near · ${d.miss} missed · ${d.extra} extra · ${({cloze:"gaps",lines:"alternate lines",initials:"first letters",full:"full recall"})[s.mode]}</span></div>
+      <div class="text diff" lang="${lang}">${renderDiff(it.text,d)}</div><p class="muted small" style="margin:0">Underlined: missed. Shaded: near miss, showing what you wrote. Struck: words not in the text.${cap?" With cues the best grade is Hard; full recall unlocks Good and Easy.":""}</p>${gradeBar(id,sugg,cap)}`}
+  }else if(it.kind==="reconstruct"){
+    const pts=it.points;
+    if(s.phase==="study")body=`<h2>${esc(it.title)}</h2><p class="prompt">${esc(it.prompt)}</p><ol style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:5px">${pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+      <p class="muted small" style="margin:0">Work through it once, asking at each step why it is needed and what would break without it.</p><div class="row"><button class="btn primary" id="tome">Test me</button></div>`;
+    else if(s.phase==="ask"&&s.mode==="order")body=`<h2>${esc(it.title)}</h2><p class="prompt">Put the steps in order. ${esc(it.prompt)}</p>
+      <div class="steps">${s.order.map((i,n)=>`<div class="placed"><span class="mono">${n+1}</span><span>${esc(pts[i])}</span></div>`).join("")}</div>
+      <div class="steps">${s.shuf.filter(i=>!s.order.includes(i)).map(i=>`<button data-step="${i}">${esc(pts[i])}</button>`).join("")}</div>
+      <div class="row"><button class="btn ghost" id="undo" ${s.order.length?"":"disabled"}>Undo</button><button class="btn ghost" id="tofree">Write it out instead</button><span class="grow"></span><button class="btn primary" id="check" ${s.order.length===pts.length?"":"disabled"}>Check order</button></div>`;
+    else if(s.phase==="ask")body=`<h2>${esc(it.title)}</h2><p class="prompt">${esc(it.prompt)}</p><textarea id="ans" rows="11" placeholder="Reconstruct it: each step, and why it follows.">${esc(s.answer)}</textarea>
+      <div class="row">${it.ordered?`<button class="btn ghost" id="toorder">Order the steps instead</button>`:""}<span class="grow"></span><button class="btn primary" id="check">Reveal key points</button></div>`;
+    else if(s.mode==="order"){const ord=s.order,correct=ord.filter((v,i)=>v===i).length;const sugg=correct===pts.length?3:correct>=pts.length*.6?2:1;
+      body=`<h2>${esc(it.title)}</h2><div class="score"><span class="pct ${correct===pts.length?"ok":"warn"}">${correct}/${pts.length}</span><span class="muted">steps in the right place</span></div>
+      <div class="steps">${ord.map((v,n)=>`<div class="placed ${v===n?"ok":"bad"}"><span class="mono">${n+1}</span><span>${esc(pts[v])}${v!==n?`<br><small class="muted">belongs at ${v+1}</small>`:""}</span></div>`).join("")}</div>
+      <p class="muted small" style="margin:0">Ordering is recognition. Good and Easy wait for free reconstruction, which comes once this is stable.</p>${gradeBar(id,Math.min(sugg,2),2)}`}
+    else{const hit=s.result.hit,n=hit.filter(Boolean).length;const sugg=s.claude&&s.claude.grade?s.claude.grade:n===pts.length?3:n>=pts.length*.75?2:1;
+      body=`<h2>${esc(it.title)}</h2><details ${s.answer?"":"hidden"}><summary class="muted">Your reconstruction</summary><p style="white-space:pre-wrap">${esc(s.answer)}</p></details>
+      <p class="muted small" style="margin:0">Tick each point your reconstruction actually stated. An implied step is a missing step.</p>
+      <ul class="points">${pts.map((x,i)=>`<li><label><input type="checkbox" data-pt="${i}" ${hit[i]?"checked":""}><span>${esc(x)}</span></label></li>`).join("")}</ul>
+      <div class="row"><span class="mono muted" id="frac">${n}/${pts.length} points</span><span class="grow"></span><button class="btn" id="examine" ${SAMPLE&&s.answer?"":"disabled"} title="${SAMPLE?(s.answer?"":"Write a reconstruction first"):"Claude is not available in this view"}">Ask Claude to examine</button></div>
+      <div id="cl">${s.claude?`<div class="claude"><div class="who">Examiner</div>${md(s.claude.text)}</div>`:""}</div>
+      ${s.claude&&s.claude.q&&!s.claude.final?`<textarea id="cl-reply" rows="3" placeholder="Answer the examiner's question">${esc(s.claude.reply||"")}</textarea><div class="row"><span class="grow"></span><button class="btn" id="cl-send">Answer</button></div>`:""}
+      ${s.claude&&s.claude.final?`<div class="claude"><div class="who">Verdict</div>${md(s.claude.final)}</div>`:""}${gradeBar(id,sugg)}`}
+  }else if(it.kind==="table"){
+    if(s.phase==="study")body=`<h2>${esc(it.title)}</h2><p class="prompt muted">${esc(it.prompt)}</p>${tableStatic(it)}<p class="muted small" style="margin:0">Read it across and down. Notice which cells repeat and where the pattern breaks.</p><div class="row"><button class="btn primary" id="tome">Test me</button></div>`;
+    else if(s.phase==="ask")body=`<h2>${esc(it.title)}</h2><p class="prompt">${esc(it.prompt)}</p>${tableEl(it,s,false)}<div class="row">${it.lang==="grc"?`<label class="check"><input type="checkbox" id="strict" ${s.strict?"checked":""}> Count accents</label>`:""}<span class="grow"></span><button class="btn primary" id="check">Check table</button></div>`;
+    else{const ks=Object.keys(s.cells),okc=ks.filter(k=>s.cells[k].ok).length,acc=okc/ks.length;
+      body=`<h2>${esc(it.title)}</h2><div class="score"><span class="pct ${acc===1?"ok":acc>=.85?"warn":"bad"}">${okc}/${ks.length}</span><span class="muted">cells correct</span></div>${tableEl(it,s,true)}${gradeBar(id,acc===1?3:acc>=.85?2:1)}`}
+  }else if(it.kind==="seq"){
+    if(s.phase==="study")body=`<h2>${esc(it.title)}</h2><p class="prompt muted">${esc(it.prompt)}</p><ol class="text" style="margin:0;padding-left:28px">${it.items.map(x=>`<li>${esc(alts(x)[0])}</li>`).join("")}</ol>${it.source?`<p class="muted small" style="margin:0">${esc(it.source)}</p>`:""}<div class="row"><button class="btn primary" id="tome">Test me</button></div>`;
+    else if(s.phase==="ask")body=`<h2>${esc(it.title)}</h2><p class="prompt">${esc(it.prompt)} <span class="muted">(${it.items.length} items, one per line or separated by commas)</span></p><textarea id="ans" rows="${Math.min(14,it.items.length+1)}" spellcheck="false" lang="${lang}">${esc(s.answer)}</textarea><div class="row"><span class="grow"></span><button class="btn primary" id="check">Check sequence</button></div>`;
+    else{const r=s.result;body=`<h2>${esc(it.title)}</h2><div class="score"><span class="pct ${r.n===it.items.length?"ok":"warn"}">${r.n}/${it.items.length}</span><span class="muted">in the right position</span></div>
+      <ol style="margin:0;padding-left:28px;display:flex;flex-direction:column;gap:3px">${it.items.map((x,i)=>`<li class="${r.marks[i]?"ok":"bad"}"><span class="text">${esc(alts(x)[0])}</span>${!r.marks[i]?` <span class="muted small">you wrote: ${esc(r.user[i]||"—")}</span>`:""}</li>`).join("")}</ol>${gradeBar(id,r.n===it.items.length?3:r.n>=it.items.length*.8?2:1)}`}
+  }else if(it.kind==="translate"){
+    const g=it.gloss&&Object.keys(it.gloss).length?`<div class="gloss">${Object.entries(it.gloss).map(([w_,m])=>`<span><b lang="${lang}">${esc(w_)}</b> ${esc(m)}</span>`).join("")}</div>`:"";
+    if(s.phase==="ask")body=`<h2>${esc(it.title)}</h2><p class="text passage" lang="${lang}">${esc(it.text)}</p>
+      <div class="row"><span class="muted">Aids</span><div class="seg" role="group">${[["none","None"],["gloss","Glosses"],["ref","Reference"]].map(([k,l])=>`<button data-aid="${k}" aria-pressed="${s.aid===k}" ${k==="gloss"&&!g?"disabled":""}>${l}</button>`).join("")}</div><span class="muted small">Each aid lowers the best grade you can give.</span></div>
+      ${s.aid!=="none"&&g?g:""}${s.aid==="ref"&&it.ref?`<p class="muted"><em>${esc(it.ref)}</em></p>`:""}
+      <textarea id="ans" rows="4" placeholder="Your translation. Keep it close: render every case, tense and particle.">${esc(s.answer)}</textarea>
+      <div class="row"><span class="grow"></span>${it.ref?`<button class="btn" id="cmp">Compare with reference</button>`:""}<button class="btn primary" id="exam" ${SAMPLE?"":"disabled"}>Examine with Claude</button></div>`;
+    else{const cap=s.aid==="ref"?2:s.aid==="gloss"?3:0;const sugg=Math.min((s.claude&&s.claude.grade)||2,cap||4);
+      body=`<h2>${esc(it.title)}</h2><p class="text passage" lang="${lang}">${esc(it.text)}</p><p><span class="muted">You:</span> ${esc(s.answer)}</p>
+      <div id="cl">${s.claude?s.claude.html:""}</div>${it.ref?`<p><span class="muted">Reference:</span> <em>${esc(it.ref)}</em></p>`:""}${gradeBar(id,sugg,cap)}`}
+  }else{ /* fact, element, vocab, parse */
+    const q=it.kind==="vocab"?(it._dir==="meaning"?`<span class="text" lang="${lang}" style="font-size:1.6rem">${esc(it.lemma)}</span> <span class="muted">${esc(it.info||"")}</span>`:`${esc(it.gloss)} <span class="muted small">(${esc(LANG[it.lang]||"")}, ${esc(it.info||"")})</span>`)
+      :it.kind==="parse"?`Parse <span class="text" lang="${lang}" style="font-size:1.6rem">${esc(it.form)}</span> <span class="muted small">from ${esc(it.table)}</span>`:esc(it.prompt);
+    const ans=it.kind==="vocab"?(it._dir==="meaning"?it.gloss:`${it.lemma}, ${it.info}`):alts(it.answer).join(" / ");
+    if(s.phase==="study")body=`<h2>${q}</h2><p class="text passage" lang="${it.kind==="vocab"&&it._dir==="lemma"?lang:""}">${esc(ans)}</p>${it.note?`<p class="muted" style="margin:0">${esc(it.note)}</p>`:""}<div class="row"><button class="btn primary" id="tome">Got it</button></div>`;
+    else if(s.phase==="ask"&&isLong(it))body=`<h2>${q}</h2><textarea id="ans" rows="3" placeholder="State it as exactly as you can, then reveal.">${esc(s.answer)}</textarea><div class="row"><span class="grow"></span><button class="btn primary" id="check">Reveal</button></div>`;
+    else if(s.phase==="ask")body=`<h2>${q}</h2><input type="text" id="ans" class="big-input" lang="${it.kind==="vocab"&&it._dir==="lemma"?lang:""}" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="${it.kind==="element"?"e.g. Fe Iron":it.date?"e.g. 490 BC":it.kind==="parse"?"e.g. dat sg; abl sg (give every possibility)":"Answer"}"><div class="row"><span class="muted small">Enter to check</span><span class="grow"></span><button class="btn primary" id="check">Check</button></div>`;
+    else{const r=s.result;const fast=now()-s.t0<6000;const sugg=r.self?2:r.ok?(fast?4:3):r.partial?2:1;
+      body=`<h2>${q}</h2>${r.self?"":`<div class="score"><span class="pct ${r.ok?"ok":r.partial?"warn":"bad"}">${r.ok?"Correct":r.partial?"Partly":"Not quite"}</span>${s.answer?`<span class="muted">You wrote: ${esc(s.answer)}</span>`:""}</div>`}
+      ${r.self&&s.answer?`<p><span class="muted">You:</span> ${esc(s.answer)}</p>`:""}<p class="text passage">${esc(ans)}</p>${r.note?`<p class="warn" style="margin:0">${esc(r.note)}</p>`:""}${it.note?`<p class="muted" style="margin:0">${esc(it.note)}</p>`:""}
+      ${r.self?`<p class="muted small" style="margin:0">Judge yourself strictly: a statement with a loose term is a Hard.</p>`:""}${gradeBar(id,sugg)}`}}
+  return`<div class="section">${head}<div class="card">${meta}${body}</div></div>`}
+function tableStatic(it){return`<div class="tbl-wrap"><table class="grid" lang="${it.lang||""}"><thead><tr>${it.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${it.rows.map(r=>`<tr><td class="rh">${esc(r[0])}</td>${r.slice(1).map(c=>`<td class="text" style="font-size:1rem;padding:6px 8px">${esc(alts(c).join(" / "))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}
+function renderDone(){const s=S.session,t=s.tally;return`<div class="section"><div class="card"><span class="eyebrow">Session complete</span><h2>${s.done} recalled</h2>
+  <div class="counts"><span><b>${t[1]}</b> again</span><span><b>${t[2]}</b> hard</span><span><b>${t[3]}</b> good</span><span><b>${t[4]}</b> easy</span></div>
+  ${s.learned.length?`<p class="muted" style="margin:0">Now operate on what you just acquired:</p><div class="row">${s.learned.slice(0,6).map(id=>`<button class="chip" data-use="${esc(id)}">${esc(BY[id].title)}</button>`).join("")}</div>`:""}
+  <div class="row"><button class="btn primary" id="more" ${totalDue()?"":"disabled"}>Continue with what's left</button><button class="btn ghost" id="end">Back</button></div></div></div>`}
+function bindSession(){
+  const s=S.session;$("#end")?.addEventListener("click",()=>{S.session=null;render()});
+  $("#more")?.addEventListener("click",()=>startSession(s.rooms,s.sc));
+  on("[data-use]","click",e=>{S.session=null;S.gen=newGen(e.currentTarget.dataset.use);go("generative");render()});
+  if(s.i>=s.queue.length)return;const id=s.queue[s.i],it=BY[id];
+  $("#skip")?.addEventListener("click",()=>{s.queue.push(s.queue.splice(s.i,1)[0]);if(s.queue.length===1){S.session=null}else setupCard();render()});
+  const ans=$("#ans");if(ans){ans.addEventListener("input",()=>s.answer=ans.value);if(s.phase==="ask")setTimeout(()=>ans.focus({preventScroll:true}),0)}
+  $("#tome")?.addEventListener("click",()=>{s.phase="ask";s.t0=now();render()});
+  $("#strict")?.addEventListener("change",e=>s.strict=e.target.checked);
+  on("[data-mode]","click",e=>{s.mode=e.currentTarget.dataset.mode;render()});
+  on("[data-aid]","click",e=>{const o={none:0,gloss:1,ref:2};if(o[e.currentTarget.dataset.aid]>o[s.aid])s.aid=e.currentTarget.dataset.aid;render()});
+  on("[data-step]","click",e=>{s.order.push(+e.currentTarget.dataset.step);render()});
+  $("#undo")?.addEventListener("click",()=>{s.order.pop();render()});
+  $("#tofree")?.addEventListener("click",()=>{s.mode="free";render()});
+  $("#toorder")?.addEventListener("click",()=>{s.mode="order";s.order=[];s.shuf=shuffle(it.points.map((_,i)=>i));render()});
+  on("[data-cell]","input",e=>{(s.cellsDraft=s.cellsDraft||{})[e.target.dataset.cell]=e.target.value});
+  on("[data-cz]","keydown",e=>{if(e.key==="Enter"){e.preventDefault();const all=$$("[data-cz]"),i=all.indexOf(e.target);if(all[i+1])all[i+1].focus();else check()}});
+  if(s.phase==="ask"){const first=$("[data-cz],[data-line],[data-cell]");if(first)setTimeout(()=>first.focus({preventScroll:true}),0)}
+  on("[data-accept]","click",e=>{s.cells[e.currentTarget.dataset.accept].ok=true;render()});
+  function check(){
+    if(it.kind==="recite"){
+      if(s.mode==="cloze"){const words=it.text.split(/\s+/);const typed=words.map((w,i)=>s.cloze.has(i)?(($(`[data-cz="${i}"]`)||{}).value||""):w).join(" ");s.answer=typed;s.result=recDiff(it.text,typed,!!s.strict)}
+      else if(s.mode==="lines"){const L=it.text.split("\n");const typed=L.map((l,i)=>i%2===0?l:(($(`[data-line="${i}"]`)||{}).value||"")).join("\n");s.answer=typed;s.result=recDiff(it.text,typed,!!s.strict)}
+      else s.result=recDiff(it.text,s.answer,!!s.strict)}
+    else if(it.kind==="reconstruct")s.result={hit:it.points.map(()=>false)};
+    else if(it.kind==="table"){s.cells={};$$("[data-cell]").forEach(inp=>{const [ri,ci]=inp.dataset.cell.split("-").map(Number);s.cells[inp.dataset.cell]={v:inp.value,ok:cellOk(inp.value,it.rows[ri][ci+1],!!s.strict)}})}
+    else if(it.kind==="seq"){const user=s.answer.split(/\n|,(?![^(]*\))/).map(x=>x.trim()).filter(Boolean);const marks=it.items.map((x,i)=>!!user[i]&&cellOk(user[i],x,false));s.result={user,marks,n:marks.filter(Boolean).length}}
+    else if(isLong(it))s.result={self:true};
+    else s.result=checkAnswer(it,s.answer);
+    s.phase="reveal";render()}
+  $("#check")?.addEventListener("click",check);
+  if(ans&&ans.tagName==="INPUT")ans.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();check()}});
+  on("[data-pt]","change",e=>{s.result.hit[+e.target.dataset.pt]=e.target.checked;const n=s.result.hit.filter(Boolean).length;$("#frac").textContent=`${n}/${it.points.length} points`;
+    if(!(s.claude&&s.claude.grade)){const f=n/it.points.length,g=f>=1?3:f>=.75?2:1;$$("[data-grade]").forEach(b=>b.classList.toggle("sugg",+b.dataset.grade===g))}});
+  $("#examine")?.addEventListener("click",async e=>{e.target.disabled=true;const box=$("#cl");box.innerHTML=`<div class="claude"><div class="who">Examiner</div><p class="muted">Reading your reconstruction…</p></div>`;
+    const prompt=`You are an exacting examiner of a gifted autodidact who synthesises easily but must become precise. They reconstructed from memory: "${it.title}" (${it.source||""}).\nTask set: ${it.prompt}\nCanonical points:\n${it.points.map((x,i)=>`${i+1}. ${x}`).join("\n")}\n\nTheir reconstruction:\n"""${s.answer}"""\n\nReply in under 200 words with headings "## Correct" (brief), "## Missing or imprecise" (name each exact technical point, quoting them where they were loose; note steps stated without the reason that licenses them), "## Question" (one pointed question testing whether they understand why a step is needed, not only that it is). Final line exactly: GRADE: n (1 failed, 2 major gaps, 3 sound, 4 complete and precise).`;
+    try{const t=await ask(prompt,{},txt=>{box.innerHTML=`<div class="claude"><div class="who">Examiner</div>${md(stripGrade(txt))}</div>`});
+      s.claude={text:stripGrade(t),grade:gradeFrom(t),q:/##\s*Question/i.test(t),prompt,raw:t};render()}catch(err){box.innerHTML=`<div class="claude">${claudeErr(err)}</div>`}});
+  $("#cl-reply")?.addEventListener("input",e=>s.claude.reply=e.target.value);
+  $("#cl-send")?.addEventListener("click",async e=>{if(!(s.claude.reply||"").trim())return;e.target.disabled=true;
+    try{const t=await ask([{role:"user",content:s.claude.prompt},{role:"assistant",content:s.claude.raw},{role:"user",content:`My answer: """${s.claude.reply}"""\nJudge it in under 120 words: is it right and precise? Supply the correct answer plainly if not. Final line exactly: GRADE: n for the whole item.`}],{});
+      s.claude.final=stripGrade(t);s.claude.grade=gradeFrom(t)||s.claude.grade;render()}catch(err){$("#cl").insertAdjacentHTML("beforeend",`<div class="claude">${claudeErr(err)}</div>`);e.target.disabled=false}});
+  $("#cmp")?.addEventListener("click",()=>{s.phase="reveal";render()});
+  $("#exam")?.addEventListener("click",async()=>{if(!s.answer.trim())return;s.phase="reveal";render();await examineTranslation(it,s.answer,s.aid,$("#cl"),r=>{s.claude=r})});
+  on("[data-grade]","click",e=>doGrade(+e.currentTarget.dataset.grade));
+}
+function doGrade(g){const s=S.session;if(!s||s.i>=s.queue.length)return;const id=s.queue[s.i];const wasNew=!ST.prog[id];gradeItem(id,g);s.tally[g]++;s.done++;
+  if(wasNew&&g>=2&&["recite","reconstruct","table","seq","translate"].includes(BY[id].kind))s.learned.push(id);
+  if(g===1&&s.queue.indexOf(id,s.i+1)<0)s.queue.splice(Math.min(s.queue.length,s.i+4),0,id);
+  s.i++;if(s.i<s.queue.length)setupCard();render();window.scrollTo({top:0})}
+document.addEventListener("keydown",e=>{if(!S.session||S.session.phase!=="reveal")return;if(/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName))return;if(/^[1-4]$/.test(e.key))doGrade(+e.key)});
+async function examineTranslation(it,tr,aid,box,done){
+  const lang=LANG[it.lang]||"source-language";
+  box.innerHTML=`<div class="claude"><div class="who">Examiner</div><p class="muted">Parsing the ${lang} against your English…</p></div>`;
+  const prompt=`You examine a student's English translation of a ${lang} text. Be exacting about grammar: case and its function, tense and aspect, mood, voice, agreement, participles, particles, and what the word order emphasises. Accept any grammatically faithful rendering; do not penalise style.\n${it.context?`\nPreceding context: ${it.context}\n`:""}\nText (${it.title||""}):\n${it.text}\n${it.ref?`\nOne valid reference translation (not the only acceptable one): ${it.ref}\n`:""}\nStudent's translation:\n${tr}\n\nAids used: ${aid}.\n\nReturn JSON only: {"score": integer 0-100, "grade": 1-4 (1 misunderstood, 2 substantial errors, 3 sound with minor slips, 4 precise), "verdict": one sentence, "errors": [{"phrase": "the ${lang} words concerned", "issue": "what is wrong, naming the grammatical point exactly", "fix": "corrected English"}], "close": "a close literal translation", "point": "one construction in this text worth memorising, with a one-line explanation", "vocab": ["up to 3 words from the text worth learning, as 'lemma: meaning'"]}`;
+  try{const r=await askJson(prompt);
+    const html=`<div class="claude"><div class="who">Examiner · ${esc(r.score)}/100</div><p>${esc(r.verdict)}</p>${(r.errors||[]).length?`<h4>Errors</h4><div class="errs">${r.errors.map(e=>`<div><em lang="${it.lang}">${esc(e.phrase)}</em><span>${esc(e.issue)}</span><span class="ok">→ ${esc(e.fix)}</span></div>`).join("")}</div>`:`<p class="ok">No grammatical errors found.</p>`}
+      ${r.close?`<h4>Close translation</h4><p><em>${esc(r.close)}</em></p>`:""}${r.point?`<h4>Worth memorising</h4><p>${esc(r.point)}</p>`:""}${(r.vocab||[]).length?`<h4>Vocabulary</h4><p>${r.vocab.map(esc).join(" · ")}</p>`:""}</div>`;
+    box.innerHTML=html;const g=Math.max(1,Math.min(4,+r.grade||2));done&&done({grade:g,html});
+    if(S.session&&done){const cap=aid==="ref"?2:aid==="gloss"?3:4;$$("[data-grade]").forEach(b=>b.classList.toggle("sugg",+b.dataset.grade===Math.min(cap,g)))}
+    return true}catch(e){box.innerHTML=`<div class="claude">${claudeErr(e)}</div>`;done&&done({grade:null,html:box.innerHTML});return false}}
+
+/* ───────── Generative ───────── */
+const PROBES={
+ reconstruct:{name:"Reconstruct",q:"Can I reconstruct it?",task:t=>`Rebuild ${t} from memory, step by step. At each step state what licenses it.`},
+ derive:{name:"Derive",q:"Can I derive it?",task:t=>`Derive ${t} from more basic principles. Name the principles you start from and show each inference.`},
+ plain:{name:"Without the terms",q:"Can I explain it without the terminology?",task:t=>`Explain ${t} to an intelligent outsider without its technical vocabulary. Every term of art must be unpacked into ordinary words, and nothing may be lost in the unpacking.`},
+ recognise:{name:"Recognise",q:"Can I recognise it in another form?",gen:true},
+ consequence:{name:"Extend",q:"Can I produce a novel consequence?",task:t=>`Draw a consequence of ${t} that is not usually drawn. State it precisely, argue for it, and say whether you think it is already known and where it would be tested.`},
+ counterfactual:{name:"Remove a premise",q:"What becomes impossible if a premise is removed?",gen:true},
+ genealogy:{name:"Genealogy",q:"Where does it come from, and what came of it?",task:t=>`Trace the genealogy of ${t}: what it descends from (people, texts, problems, with dates), what changed at each step and why, and what descends from it.`},
+ transfer:{name:"Transfer",q:"Can I carry it into another field?",task:(t,b)=>`Carry ${t} into ${b}, which you have studied. State the exact mapping between their elements, where it holds, precisely where it breaks, and supply the technical detail ${b} requires.`}};
+const GEN_KINDS=new Set(["reconstruct","recite","table","seq","translate"]);
+function studiedGenItems(){return ITEMS.filter(i=>ST.prog[i.id]&&(GEN_KINDS.has(i.kind)||(i.kind==="fact"&&isLong(i))))}
+function pickGenItem(){if(TODAY_DRAW&&TODAY_DRAW.day===dkey())return TODAY_DRAW;const pool=studiedGenItems();const src=pool.length>=3?pool:ITEMS.filter(i=>i.kind==="reconstruct");if(!src.length)return null;
+  const seed=[...dkey()].reduce((a,c)=>a*31+c.charCodeAt(0),7)>>>0;const it=src[seed%src.length];const pk=Object.keys(PROBES);TODAY_DRAW={day:dkey(),id:it.id,title:it.title,probe:pk[(seed>>3)%pk.length]};return TODAY_DRAW}
+function newGen(id,probe){const it=BY[id];const pool=studiedGenItems().filter(i=>i.id!==id&&i.dom!==it.dom);const alt=pool.length?pool:ITEMS.filter(i=>i.kind==="reconstruct"&&i.id!==id);
+  return{id,probe:probe||"reconstruct",bId:pick(alt).id,stage:"choose",answer:"",task:"",critique:"",reply:"",final:"",grade:null,secret:null,cards:null}}
+function viewGen(){
+  if(!S.gen){const d=pickGenItem();S.gen=d?newGen(d.id,d.probe):null}
+  const g=S.gen;if(!g)return`<div class="empty">Add or study some items first.</div>`;
+  const it=BY[g.id],B=BY[g.bId],P=PROBES[g.probe];
+  let opts=studiedGenItems();if(!opts.length)opts=ITEMS.filter(i=>i.kind==="reconstruct");if(!opts.includes(it))opts=[it].concat(opts);const box=(who,t)=>`<div class="claude"><div class="who">${who}</div>${md(t)}</div>`;
+  const hist=ST.essays.slice(0,8).map(e=>`<div class="item"><span class="r" style="--c:var(--generative)">${esc(PROBES[e.probe]?.name||e.kind||"")}</span><span class="t"><b>${esc(e.A)}${e.B?" → "+esc(e.B):""}</b><small>${new Date(e.ts).toLocaleDateString()}</small></span><span class="st">${e.grade?["","again","hard","good","easy"][e.grade]:"—"}</span></div>`).join("");
+  const task=g.task||(P.gen?"":P.task(it.title,B&&B.title));
+  return`<div class="section"><div><span class="eyebrow">Room</span><h2 class="h2">Generative</h2><p class="lede">Memory as an extension of thinking: each probe asks a different question of something you hold. Write from memory, no notes. Claude has the canonical version and will press you on gaps and technicalities.</p></div>
+  <div class="card">
+    <div class="row"><label class="field" style="flex:1;min-width:220px">Material<select id="g-item">${opts.map(i=>`<option value="${esc(i.id)}" ${i.id===g.id?"selected":""}>${esc(i.title)}</option>`).join("")}</select></label>
+      <button class="btn ghost" id="g-rand" style="align-self:flex-end">Draw at random</button></div>
+    <div class="seg" role="group" aria-label="Probe">${Object.entries(PROBES).map(([k,v])=>`<button data-probe="${k}" aria-pressed="${g.probe===k}" title="${esc(v.q)}">${v.name}</button>`).join("")}</div>
+    <div class="meta"><span class="tag">${esc(P.name)}</span><span>${esc(P.q)}</span>${g.probe==="transfer"&&B?`<span>with <b>${esc(B.title)}</b> <button class="btn ghost small" id="g-newb">another</button></span>`:""}</div>
+    <h2>${esc(it.title)}</h2>
+    ${P.gen&&!g.task?`<p class="prompt muted">Claude will set this task from the canonical version of the item${g.probe==="recognise"?", disguised in a new setting":""}.</p><div class="row"><button class="btn primary" id="g-set" ${SAMPLE?"":"disabled"}>Set the task</button>${SAMPLE?"":`<span class="muted small">Claude is not available in this view; choose another probe.</span>`}</div>`:`<p class="prompt">${esc(task)}</p>`}
+    ${(task||g.task)&&g.stage==="choose"?`<textarea id="g-ans" rows="12" placeholder="Write it out.">${esc(g.answer)}</textarea>
+      <div class="row"><span class="grow"></span>${SAMPLE?`<button class="btn primary" id="g-submit">Submit for examination</button>`:`<button class="btn primary" id="g-self">Check it myself</button>`}</div>`:""}
+    ${g.stage!=="choose"&&g.answer?`<details><summary class="muted">Your answer</summary><p style="white-space:pre-wrap">${esc(g.answer)}</p></details>`:""}
+    ${g.stage==="self"?`<details open><summary class="muted">The canonical version</summary><div class="note" style="white-space:pre-wrap">${esc(itemContext(it))}</div></details><ul class="points">${["Every person named with dates, every text with its author","Each transition explained by a cause, not only stated","Every term of art used exactly as defined","Points of uncertainty marked as such","For a transfer: the exact place the analogy fails"].map(p=>`<li><label><input type="checkbox"><span>${p}</span></label></li>`).join("")}</ul>${ggradeRow()}`:""}
+    ${g.critique?box("Examiner",g.critique):""}
+    ${g.stage==="reply"?`<p class="muted small" style="margin:0">Answer each question precisely. Say so where you do not know.</p><textarea id="g-reply" rows="7">${esc(g.reply)}</textarea><div class="row"><span class="grow"></span><button class="btn primary" id="g-reply-go">Send answers</button></div>`:""}
+    ${g.reply&&g.stage!=="reply"?`<details><summary class="muted">Your answers</summary><p style="white-space:pre-wrap">${esc(g.reply)}</p></details>`:""}
+    ${g.final?box("Verdict",g.final):""}
+    ${g.stage==="graded"?`<div class="row"><span class="muted">Logged${g.grade?" as "+["","again","hard","good","easy"][g.grade]:""}.</span><span class="grow"></span>${SAMPLE&&g.final?`<button class="btn" id="g-cards">Turn the gaps into cards</button>`:""}<button class="btn primary" id="g-next">Draw another</button></div>`:""}
+    ${g.cards?candList(g.cards,"g"):""}
+    <div id="g-live"></div></div>
+  ${hist?`<div><span class="eyebrow" style="color:var(--muted)">Recent examinations</span><div class="lib">${hist}</div></div>`:""}</div>`}
+const ggradeRow=()=>`<div class="grades">${[1,2,3,4].map(n=>`<button data-ggrade="${n}"><b>${["","Again","Hard","Good","Easy"][n]}</b></button>`).join("")}</div>`;
+function logGen(){const g=S.gen,it=BY[g.id];const e={ts:now(),A:it.title,B:g.probe==="transfer"?BY[g.bId].title:null,probe:g.probe,task:g.task||PROBES[g.probe].task?.(it.title,BY[g.bId]?.title)||"",answer:g.answer,critique:g.critique,reply:g.reply,final:g.final,grade:g.grade};
+  ST.essays.unshift(e);LS.set("essays",ST.essays.slice(0,300));remote("e_"+e.ts,e);ST.meta.days[dkey()]=(ST.meta.days[dkey()]||0)+1;saveMeta()}
+function bindGen(){const g=S.gen;if(!g)return;const it=BY[g.id];
+  $("#g-item")?.addEventListener("change",e=>{S.gen=newGen(e.target.value,g.probe);render()});
+  $("#g-rand")?.addEventListener("click",()=>{const pool=studiedGenItems();const src=pool.length?pool:ITEMS.filter(i=>i.kind==="reconstruct");S.gen=newGen(pick(src).id,pick(Object.keys(PROBES)));render()});
+  on("[data-probe]","click",e=>{S.gen=Object.assign(newGen(g.id,e.currentTarget.dataset.probe),{bId:g.bId});render()});
+  $("#g-newb")?.addEventListener("click",()=>{g.bId=newGen(g.id).bId;render()});
+  $("#g-ans")?.addEventListener("input",e=>g.answer=e.target.value);
+  $("#g-reply")?.addEventListener("input",e=>g.reply=e.target.value);
+  $("#g-next")?.addEventListener("click",()=>{$("#g-rand").click()});
+  $("#g-self")?.addEventListener("click",()=>{if(!g.answer.trim())return;g.stage="self";render()});
+  on("[data-ggrade]","click",e=>{g.grade=+e.currentTarget.dataset.ggrade;g.stage="graded";logGen();render()});
+  const live=(who,t)=>{$("#g-live").innerHTML=`<div class="claude"><div class="who">${who}</div>${md(stripGrade(t))}</div>`};
+  $("#g-set")?.addEventListener("click",async e=>{e.target.disabled=true;live("Examiner","Setting the task…");
+    const p=g.probe==="recognise"?`Here is an item from a student's memorised canon:\n${itemContext(it)}\n\nWrite a short scenario (80–140 words) from a quite different field or period in which this item's structure is at work, without naming it or using its distinctive terms. Return JSON: {"scenario": "...", "task": "one sentence asking the student to identify what structure from their canon is at work and to map it precisely onto the scenario", "answer": "the mapping you intend, for the examiner only"}`
+      :`Here is an item from a student's memorised canon:\n${itemContext(it)}\n\nChoose the single premise, step or assumption whose removal or alteration is most illuminating. Return JSON: {"premise": "the premise, quoted or stated exactly", "task": "a precise task: suppose this premise is removed or altered in a stated way; what becomes impossible or different, which later steps fail, and what, if anything, could replace it?", "answer": "the key consequences, for the examiner only"}`;
+    try{const r=await askJson(p,{modelTier:"complex"});g.task=(r.scenario?r.scenario+"\n\n":"")+r.task;g.secret=r.answer;$("#g-live").innerHTML="";render()}catch(err){$("#g-live").innerHTML=`<div class="claude">${claudeErr(err)}</div>`;e.target.disabled=false}});
+  const taskText=()=>g.task||PROBES[g.probe].task(it.title,BY[g.bId]?.title);
+  const ref=()=>`Canonical version of the material:\n${itemContext(it)}${g.probe==="transfer"?`\n\nThe second topic:\n${itemContext(BY[g.bId])}`:""}${g.secret?`\n\nIntended answer (examiner only): ${g.secret}`:""}`;
+  $("#g-submit")?.addEventListener("click",async e=>{if(!g.answer.trim())return;e.target.disabled=true;live("Examiner","Reading…");
+    const p=`You are examining a gifted autodidact who synthesises easily but whose factual and technical knowledge has gaps. Make them precise; do not praise.\n\nTask, written from memory with no references:\n${taskText()}\n\n${ref()}\n\nTheir answer:\n"""${g.answer}"""\n\nRespond in under 260 words with headings:\n## Errors: factual mistakes (dates, names, attributions, definitions, steps), each with the correction.\n## Gaps: the most important missing links or technicalities a specialist would demand, named exactly.\n## Questions: exactly three numbered questions, each forcing them to supply one precise missing detail or justify one loose step. Ask; do not answer.`;
+    try{g.critique=await ask(p,{modelTier:"complex"},t=>live("Examiner",t));g.stage="reply";g.prompt1=p;$("#g-live").innerHTML="";render()}catch(err){$("#g-live").innerHTML=`<div class="claude">${claudeErr(err)}</div>`;e.target.disabled=false}});
+  $("#g-reply-go")?.addEventListener("click",async e=>{if(!g.reply.trim())return;e.target.disabled=true;live("Verdict","Weighing your answers…");
+    const msgs=[{role:"user",content:g.prompt1},{role:"assistant",content:g.critique},{role:"user",content:`My answers:\n"""${g.reply}"""\n\nGive your verdict in under 230 words with headings: ## Now precise, ## Still wrong or loose (state the correct facts plainly so they can be memorised), ## Remember (three exact formulations, dates or steps worth committing to memory). Final line exactly: GRADE: n (1 major errors remain, 2 several gaps, 3 sound, 4 precise throughout).`}];
+    try{const t=await ask(msgs,{modelTier:"complex"},x=>live("Verdict",x));g.grade=gradeFrom(t);g.final=stripGrade(t);g.stage="graded";logGen();$("#g-live").innerHTML="";render()}catch(err){$("#g-live").innerHTML=`<div class="claude">${claudeErr(err)}</div>`;e.target.disabled=false}});
+  $("#g-cards")?.addEventListener("click",async e=>{e.target.disabled=true;live("Card maker","Turning the gaps into cards…");
+    try{const r=await askJson(`From this examination, make memory cards for exactly the facts, formulations and steps the student got wrong or left out. ${CARD_SCHEMA}\n\nExamination:\n${g.critique}\n\nTheir answers:\n${g.reply}\n\nVerdict:\n${g.final}\n\nReturn JSON: {"items":[...]} with 3–8 items, dom "${it.dom}", deck "From examinations".`,{modelTier:"default"});
+      g.cards=normCands(r.items,it.dom,"From examinations");$("#g-live").innerHTML="";render()}catch(err){$("#g-live").innerHTML=`<div class="claude">${claudeErr(err)}</div>`;e.target.disabled=false}});
+  bindCands("g",g.cards,()=>{g.cards=null;render()});
+}
+
+/* ───────── candidates (cards proposed by Claude) ───────── */
+const CARD_SCHEMA=`Each item is one of: {"kind":"fact","title","prompt","answer"} (answer short and exact; for dates write e.g. "490 BC"); {"kind":"reconstruct","title","source","prompt","points":["ordered steps, each a full precise statement"],"ordered":true}; {"kind":"recite","title","source","lang":"la|grc|de|en|…","text":"exact wording"} (only public-domain texts you are certain of word for word, or the user's own sentences); {"kind":"seq","title","prompt","items":["…"]}. Prefer generative material — canonical arguments, definitions, theorem statements, derivations, exact formulations — over trivia.`;
+function normCands(items,dom,deck){return(items||[]).filter(x=>x&&x.kind&&x.title).map(x=>Object.assign({},x,{dom:DOM[x.dom]?x.dom:dom,deck:x.deck||deck,_on:true,unverified:x.kind==="recite"?true:undefined}))}
+function candList(c,pfx){return`<div class="cands">${c.map((x,i)=>`<label class="cand"><input type="checkbox" data-${pfx}c="${i}" ${x._on?"checked":""}><span><span class="tag">${esc(x.kind)}</span> <b>${esc(x.title)}</b>${x.kind==="recite"?` <span class="badge warn">check wording</span>`:""}<span class="body">${esc(x.prompt||"")}${x.answer?"\n→ "+x.answer:""}${x.points?"\n"+x.points.map((p,j)=>`${j+1}. ${p}`).join("\n"):""}${x.items?"\n"+x.items.join(", "):""}${x.text?"\n"+x.text:""}</span></span></label>`).join("")}</div>
+  <div class="row"><span class="grow"></span><button class="btn ghost" id="${pfx}-discard">Discard</button><button class="btn primary" id="${pfx}-add">Add ${c.filter(x=>x._on).length} to the schedule</button></div>`}
+function bindCands(pfx,c,after){if(!c)return;on(`[data-${pfx}c]`,"change",e=>{c[+e.target.dataset[pfx+"c"]]._on=e.target.checked;$(`#${pfx}-add`).textContent=`Add ${c.filter(x=>x._on).length} to the schedule`});
+  $(`#${pfx}-discard`)?.addEventListener("click",after);
+  $(`#${pfx}-add`)?.addEventListener("click",()=>{c.filter(x=>x._on).forEach(x=>{const o=Object.assign({},x);delete o._on;o.id="u-"+now().toString(36)+Math.random().toString(36).slice(2,6);o.custom=true;
+    if(o.kind==="fact"&&/^(c\.\s*)?\d+(\s*[–-]\s*\d+)?\s*(bc|bce|ad|ce)?$/i.test(String(o.answer).trim()))o.date=true;
+    if(o.kind==="seq")o.items=o.items.map(String);saveCustomItem(o);addItem(o)});after()})}
+
+/* ───────── Curriculum ───────── */
+const PLAN=[["Year 1 — Recover and establish foundations",[["Rebuild mathematics through calculus and linear algebra",()=>dprog("mathematics")],["Memorise 100 poems and major passages",()=>[heldWhere(i=>i.kind==="recite"&&["literature","rhetoric","philosophy"].includes(i.dom)),100]],["Establish a comprehensive historical chronology",()=>[heldWhere(i=>i.deck==="Chronology"||i.deck==="Successions"),150]],["Know the periodic table by heart",()=>[heldWhere(i=>i.kind==="element"),118]],["Foundational physics, chemistry and biology",()=>[heldWhere(i=>["physics","chemistry","biology"].includes(i.dom)&&i.kind!=="element"),80]],["Daily recall and reconstruction",()=>[Object.keys(ST.meta.days).length,300]]]],
+ ["Year 2 — Technical and scientific depth",[["Probability, statistics, analysis",()=>[heldWhere(i=>i.deck==="Probability and statistics"||i.deck==="Calculus"),40]],["Evolution, genetics, computation",()=>[heldWhere(i=>["biology","computation"].includes(i.dom)),60]],["Economics, political theory, institutions",()=>[heldWhere(i=>["economics","politics"].includes(i.dom)),80]],["Latin and Greek pursued seriously",()=>[heldWhere(i=>["latin","greek"].includes(i.dom)),800]],["Philosophical architecture: 300 items held",()=>[heldWhere(i=>i.dom==="philosophy"),300]]]],
+ ["Year 3 — Integrate and produce",[["Reconstruct major systems from memory",()=>[ST.essays.filter(e=>e.grade>=3).length,100]],["Extensive writing without references",()=>[ST.essays.length,200]],["Original synthesis across disciplines",()=>[ST.essays.filter(e=>e.probe==="transfer"&&e.grade>=3).length,40]]]]];
+function heldWhere(fn){return ITEMS.filter(i=>fn(i)&&ST.prog[i.id]&&ST.prog[i.id].S>=HELD).length}
+function dprog(d){return[heldWhere(i=>i.dom===d),DOM[d].target]}
+function viewCurr(){
+  const b=S.build;
+  const doms=DOMAINS.map(([k,name,target,desc])=>{const c=counts(i=>i.dom===k);const h=c.held/target*100,st=(c.started-c.held)/target*100;
+    return`<div class="dom"><div class="row"><h4>${esc(name)}</h4><span class="grow"></span><span class="mono muted small">${c.held}/${target}</span></div><span class="muted small">${esc(desc)}</span>
+      <div class="bar" title="${c.held} held, ${c.started-c.held} learning, ${c.total} in canon"><i class="b1" style="width:${Math.min(100,h)}%"></i><i class="b2" style="width:${Math.min(100-Math.min(100,h),st)}%"></i></div>
+      <div class="row small"><span class="muted">${c.total} in canon · ${c.started} started</span><span class="grow"></span><button class="btn ghost small" data-build="${k}">Build cards</button></div></div>`}).join("");
+  const plan=PLAN.map(([title,ms],yi)=>`<div class="col"><span class="tag">${esc(title.split(" — ")[0])}</span><b>${esc(title.split(" — ")[1])}</b>${ms.map(([m,fn],mi)=>{const [v,t]=fn();const k=yi+"-"+mi;return`<label><input type="checkbox" data-plan="${k}" ${ST.meta.plan[k]?"checked":""}><span>${esc(m)}<small>${v} / ${t}</small></span></label>`}).join("")}</div>`).join("");
+  return`<div class="section"><div><span class="eyebrow">Canon</span><h2 class="h2">Curriculum</h2><p class="lede">The reservoir you are building, domain by domain, measured against the targets in your plan. Held means stable for three weeks or more. Where a domain is thin, have Claude build cards for the exact topic you are reading.</p></div>
+   <div class="plan">${plan}</div>
+   <div class="card" id="builder"><div class="meta"><span class="tag">Build cards with Claude</span><span>Proposals only. You choose what enters the schedule.</span></div>
+     <div class="form"><label class="field">Domain<select id="b-dom">${DOMAINS.map(([k,n])=>`<option value="${k}" ${b.dom===k?"selected":""}>${esc(n)}</option>`).join("")}</select></label>
+       <label class="field">How many<select id="b-n">${[5,8,12,20].map(n=>`<option ${b.n==n?"selected":""}>${n}</option>`).join("")}</select></label>
+       <label class="field full">Topic<input type="text" id="b-topic" value="${esc(b.topic||"")}" placeholder="e.g. Fichte's Wissenschaftslehre §§4–5; Bayesian updating; the Gracchi; Greek contract verbs"></label>
+       <div class="full row">${["reconstruct","fact","recite","seq"].map(k=>`<label class="check"><input type="checkbox" data-bk="${k}" ${(b.kinds||["reconstruct","fact"]).includes(k)?"checked":""}> ${({reconstruct:"Arguments and proofs",fact:"Facts and definitions",recite:"Passages verbatim",seq:"Sequences"})[k]}</label>`).join("")}</div></div>
+     <div class="row"><span class="muted small" id="b-msg">${SAMPLE?"":"Claude is not available in this view."}</span><span class="grow"></span><button class="btn primary" id="b-go" ${SAMPLE?"":"disabled"}>Propose cards</button></div>
+     ${b.cands?candList(b.cands,"b"):""}</div>
+   <div class="domains">${doms}</div></div>`}
+function bindCurr(){const b=S.build;
+  on("[data-plan]","change",e=>{ST.meta.plan[e.target.dataset.plan]=e.target.checked;saveMeta()});
+  on("[data-build]","click",e=>{b.dom=e.currentTarget.dataset.build;render();$("#builder").scrollIntoView({behavior:"smooth"});$("#b-topic").focus()});
+  $("#b-dom").addEventListener("change",e=>b.dom=e.target.value);$("#b-n").addEventListener("change",e=>b.n=+e.target.value);
+  $("#b-topic").addEventListener("input",e=>b.topic=e.target.value);
+  on("[data-bk]","change",()=>{b.kinds=$$("[data-bk]").filter(x=>x.checked).map(x=>x.dataset.bk)});
+  $("#b-go")?.addEventListener("click",async e=>{if(!(b.topic||"").trim()){$("#b-msg").textContent="Name a topic first.";return}e.target.disabled=true;$("#b-msg").textContent="Claude is drafting…";
+    const have=ITEMS.filter(i=>i.dom===b.dom).map(i=>i.title).slice(0,120).join("; ");
+    try{const r=await askJson(`Build memory items for a polymath's permanent canon. Domain: ${DOM[b.dom].name}. Topic: ${b.topic}. Number: ${b.n||8}. Allowed kinds: ${(b.kinds||["reconstruct","fact"]).join(", ")}. ${CARD_SCHEMA}\nDo not duplicate what they already hold: ${have}.\nReturn JSON: {"items":[...]}.`,{modelTier:"complex"});
+      b.cands=normCands(r.items,b.dom,b.topic.slice(0,40));render()}catch(err){$("#b-msg").innerHTML=claudeErr(err);e.target.disabled=false}});
+  bindCands("b",b.cands,()=>{b.cands=null;render()})}
+
+/* ───────── From your work ───────── */
+function viewImport(){const m=S.imp;
+  const tabs=`<div class="seg" role="group">${[["paste","Paste text"],["drive","Google Drive"],["notion","Notion"]].map(([k,l])=>`<button data-src="${k}" aria-pressed="${m.src===k}">${l}</button>`).join("")}</div>`;
+  let src="";
+  if(m.src==="paste")src=`<label class="field">Title<input type="text" id="i-title" value="${esc(m.title||"")}" placeholder="e.g. My Hegel essay, notes on Spinoza IIIP6"></label><label class="field">Text<textarea id="i-text" rows="10">${esc(m.text||"")}</textarea></label>`;
+  else{const server=m.src==="drive"?"Google Drive":"Notion";
+    src=!MCP?`<p class="note">Connectors are not available in this view. Open the artifact on claude.ai with ${server} connected, or paste the text instead.</p>`
+      :`<div class="row"><input type="search" id="i-q" value="${esc(m.q||"")}" placeholder="Search ${server}" style="flex:1;min-width:0"><button class="btn" id="i-search">Search</button></div>
+       ${m.err?`<p class="note">${m.err}</p>`:""}${m.busy?`<p class="muted">Working…</p>`:""}
+       ${m.results?`<div class="docs">${m.results.length?m.results.map((r,i)=>`<button data-doc="${i}"><span>${esc(r.title||"Untitled")}</span><span class="muted small">${esc(r.sub||"")}</span></button>`).join(""):`<p class="muted">Nothing found.</p>`}</div>`:""}
+       ${m.text&&m.title?`<p class="muted small" style="margin:0">Loaded: <b>${esc(m.title)}</b> · ${m.text.length.toLocaleString()} characters</p>`:""}`}
+  return`<div class="section"><div><span class="eyebrow">Canon</span><h2 class="h2">From your work</h2><p class="lede">Put what you are already reading and writing to use. Bring in an essay, notes or a text; Claude proposes the arguments to reconstruct, formulations to hold verbatim, facts and definitions, and links to what you already know. A foreign-language text can become your running translation.</p></div>
+   <div class="card">${tabs}${src}
+     ${m.text||m.src==="paste"?`<div class="row"><label class="field" style="width:200px">Domain<select id="i-dom">${DOMAINS.map(([k,n])=>`<option value="${k}" ${m.dom===k?"selected":""}>${esc(n)}</option>`).join("")}</select></label><span class="grow"></span>
+       <button class="btn" id="i-run">Use as running translation text</button><button class="btn primary" id="i-go" ${SAMPLE?"":"disabled"}>Propose cards</button></div><p class="muted small" id="i-msg" style="margin:0">${SAMPLE?"":"Claude is not available in this view, so cards cannot be proposed here."}</p>`:""}
+     ${m.cands?candList(m.cands,"i"):""}</div></div>`}
+function bindImport(){const m=S.imp;
+  on("[data-src]","click",e=>{m.src=e.currentTarget.dataset.src;m.results=null;m.err="";render()});
+  $("#i-title")?.addEventListener("input",e=>m.title=e.target.value);$("#i-text")?.addEventListener("input",e=>{m.text=e.target.value});
+  $("#i-dom")?.addEventListener("change",e=>m.dom=e.target.value);
+  const server=m.src==="drive"?"Google Drive":"Notion";
+  const doSearch=async()=>{const q=($("#i-q").value||"").trim();m.q=q;if(!q)return;m.busy=true;m.err="";render();
+    try{if(m.src==="drive"){const r=await MCP.callTool(server,"search_files",{query:`fullText contains '${q.replace(/\\/g,"\\\\").replace(/'/g,"\\'")}'`,pageSize:12,excludeContentSnippets:true});
+        m.results=((r.payload&&r.payload.files)||[]).map(f=>({id:f.id,title:f.title,sub:(f.modifiedTime||"").slice(0,10)}))}
+      else{const r=await MCP.callTool(server,"notion-search",{query:q,page_size:12,max_highlight_length:0});m.results=((r.payload&&r.payload.results)||[]).filter(x=>x.type==="page").map(x=>({id:x.id,title:x.title,sub:x.path||""}))}}
+    catch(e){m.err=mcpErr(e,server)}m.busy=false;render()};
+  $("#i-search")?.addEventListener("click",doSearch);$("#i-q")?.addEventListener("keydown",e=>{if(e.key==="Enter")doSearch()});
+  on("[data-doc]","click",async e=>{const d=m.results[+e.currentTarget.dataset.doc];m.busy=true;m.err="";render();
+    try{if(m.src==="drive"){const r=await MCP.callTool(server,"read_file_content",{fileId:d.id});m.text=String((r.payload&&r.payload.fileContent)||"").trim();m.title=(r.payload&&r.payload.title)||d.title}
+      else{const r=await MCP.callTool(server,"notion-fetch",{id:d.id});m.text=String((r.payload&&r.payload.text)||"").replace(/<[^>]+>/g," ").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();m.title=(r.payload&&r.payload.title)||d.title}
+      if(!m.text)m.err=`That ${m.src==="drive"?"file":"page"} has no readable text.`}catch(err){m.err=mcpErr(err,server)}m.busy=false;render()});
+  $("#i-run")?.addEventListener("click",()=>{if(!(m.text||"").trim()){$("#i-msg").textContent="Paste or load a text first.";return}const o={id:"rt-u-"+now().toString(36),kind:"running",title:m.title||"My text",lang:"la",text:m.text.slice(0,60000)};
+    if(/[\u0370-\u03ff\u1f00-\u1fff]/.test(o.text))o.lang="grc";saveCustomItem(o);RUNNING_TEXTS.push(o);ST.meta.run.active=o.id;saveMeta();go("languages")});
+  $("#i-go")?.addEventListener("click",async e=>{if(!(m.text||"").trim()){$("#i-msg").textContent="Paste or load a text first.";return}e.target.disabled=true;$("#i-msg").textContent="Claude is reading…";
+    const have=ITEMS.filter(i=>i.kind==="reconstruct").map(i=>i.title).slice(0,150).join("; ");
+    try{const r=await askJson(`This is the user's own material (an essay, notes or a text they are studying), titled "${m.title||"untitled"}". Propose 6–14 memory items that would put it to use: the key arguments as reconstruct items (ordered steps), the definitions and claims they rely on as facts, the most precise formulations (theirs or quoted sources) as recite items, and dates, names and sources mentioned as facts. Where the material leans on a canonical thinker, include the canonical claim precisely. ${CARD_SCHEMA}\nThey already hold: ${have}.\nReturn JSON: {"items":[...]}, each with "dom" from: ${DOMAINS.map(d=>d[0]).join(", ")}.\n\nMaterial:\n"""${m.text.slice(0,24000)}"""`,{modelTier:"complex"});
+      m.cands=normCands(r.items,m.dom||"philosophy","From your work: "+(m.title||"text").slice(0,40));render()}catch(err){$("#i-msg").innerHTML=claudeErr(err);e.target.disabled=false}});
+  bindCands("i",m.cands,()=>{m.cands=null;render()})}
+
+/* ───────── Periodic table ───────── */
+function elPos(z){if(z===1)return[1,1];if(z===2)return[1,18];
+  for(const [a,b,p] of [[3,10,2],[11,18,3]])if(z>=a&&z<=b){const i=z-a+1;return[p,i<=2?i:i+10]}
+  if(z<=36)return[4,z-18];if(z<=54)return[5,z-36];const st=z<=86?55:87,p=z<=86?6:7,i=z-st+1;if(i<=2)return[p,i];if(i<=17)return[p===6?9:10,i];return[p,i-14]}
+function viewTable(){const t=S.tbl,cells=[];
+  for(let r=1;r<=10;r++){if(r===8){cells.push(`<div class="gap"></div>`);continue}for(let c=1;c<=18;c++){
+    const e=EL.find(e=>{const [pr,pc]=elPos(e.z);return pr===r&&pc===c});
+    if(!e){if((r===6||r===7)&&c===3)cells.push(`<div class="marker" style="grid-row:${r};grid-column:${c}">${r===6?"57–71":"89–103"}</div>`);continue}
+    const st=statusOf("el-"+e.z),show=t.mode==="explore"||(t.revealed&&t.revealed.has(e.z));
+    cells.push(`<button class="cell" style="grid-row:${r};grid-column:${c}" data-z="${e.z}" data-st="${st}" data-sel="${t.sel===e.z?1:0}" title="${show?e.name:"Element "+e.z}"><span class="z">${e.z}</span><span class="s">${show?e.sym:"&nbsp;"}</span><span class="n">${show?e.name:""}</span></button>`)}}
+  const c=counts(i=>i.kind==="element"),sel=t.sel?EL[t.sel-1]:null;
+  const panel=t.mode==="test"?`<div class="card"><div class="row"><span class="eyebrow">Test</span><span class="muted">Click a cell, or take the weakest.</span><span class="grow"></span><button class="btn" id="pt-next">Next weakest</button></div>
+     ${sel?`<h2>Element ${sel.z}</h2><div class="row"><input type="text" id="pt-ans" class="big-input" style="flex:1;min-width:0" placeholder="Symbol and name" autocomplete="off" spellcheck="false" autocapitalize="off"><button class="btn primary" id="pt-check">Check</button></div><p class="muted" style="margin:0">${esc(t.msg||"")}</p>`:`<p class="muted" style="margin:0">${esc(t.msg||"No element selected.")}</p>`}</div>`
+   :t.mode==="recite"?`<div class="card"><div class="row"><span class="eyebrow">Recite in order</span><span class="grow"></span><span class="mono muted">best ${ST.meta.reciteBest||0}/118</span></div>
+     <p class="prompt muted">Type the symbols from hydrogen onward, separated by spaces. The table fills as you go and stops at the first mistake.</p>
+     <textarea id="pt-rec" class="mono" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="H He Li Be B C N O F Ne …">${esc(t.rec||"")}</textarea><p id="pt-recmsg" class="muted" style="margin:0"></p></div>`:"";
+  return`<div class="section"><div><span class="eyebrow">Factual · table</span><h2 class="h2">The periodic table</h2><p class="lede">All 118 elements are cards in the Factual room too. Green cells are held for three weeks or more; amber ones are still being learned.</p></div>
+   <div class="row"><div class="seg" role="group">${[["explore","Explore"],["test","Test"],["recite","Recite"]].map(([k,l])=>`<button data-tmode="${k}" aria-pressed="${t.mode===k}">${l}</button>`).join("")}</div><span class="grow"></span><span class="mono muted">${c.held} held · ${c.started} started · ${c.fresh} new</span></div>
+   ${panel}<div class="pt-wrap"><div class="pt">${cells.join("")}</div></div></div>`}
+function weakest(){const t=now(),c=EL.map(e=>({z:e.z,p:ST.prog["el-"+e.z]}));const due=c.filter(x=>x.p&&x.p.due<=t).sort((a,b)=>retr(a.p,t)-retr(b.p,t));if(due.length)return due[0].z;const fresh=c.find(x=>!x.p);if(fresh)return fresh.z;return c.sort((a,b)=>retr(a.p,t)-retr(b.p,t))[0].z}
+function bindTable(){const t=S.tbl;
+  on("[data-tmode]","click",e=>{t.mode=e.currentTarget.dataset.tmode;t.revealed=new Set();t.msg="";if(t.mode==="test"&&!t.sel)t.sel=weakest();render()});
+  on(".cell","click",e=>{t.sel=+e.currentTarget.dataset.z;if(t.mode!=="test"){t.mode="test";t.revealed=new Set()}t.msg="";render()});
+  $("#pt-next")?.addEventListener("click",()=>{t.sel=weakest();t.msg="";render()});
+  const inp=$("#pt-ans");if(inp){setTimeout(()=>inp.focus({preventScroll:true}),0);const chk=()=>{const e=EL[t.sel-1],it=BY["el-"+e.z],r=checkAnswer(it,inp.value);
+      gradeItem(it.id,r.ok?3:r.partial?2:1);(t.revealed=t.revealed||new Set()).add(e.z);
+      t.msg=r.ok?`Correct: ${e.sym} · ${e.name}.`:`${e.z} is ${e.sym} · ${e.name}. You wrote “${inp.value}”.`;const z=e.z;t.sel=weakest();render();
+      document.querySelector(`.cell[data-z="${z}"]`)?.classList.add(r.ok?"flash-ok":"flash-bad")};
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();chk()}});$("#pt-check").addEventListener("click",chk)}
+  const rec=$("#pt-rec");if(rec){const upd=()=>{t.rec=rec.value;const toks=rec.value.trim().split(/[\s,]+/).filter(Boolean);let n=0;while(n<toks.length&&n<118&&toks[n]===EL[n].sym)n++;
+      $$(".cell").forEach(c=>{const z=+c.dataset.z,e=EL[z-1],o=z<=n;c.querySelector(".s").innerHTML=o?e.sym:"&nbsp;";c.querySelector(".n").textContent=o?e.name:"";c.classList.toggle("flash-bad",z===n+1&&toks.length>n)});
+      $("#pt-recmsg").innerHTML=`<span class="mono">${n}/118</span> ${toks.length>n&&n<118?esc(`Element ${n+1} is ${EL[n].sym} (${EL[n].name}), not “${toks[n]}”.`):""}`;
+      if(n>(ST.meta.reciteBest||0)){ST.meta.reciteBest=n;LS.set("meta",ST.meta)}};
+    rec.addEventListener("input",upd);rec.addEventListener("blur",()=>saveMeta());upd();setTimeout(()=>rec.focus({preventScroll:true}),0)}}
+
+/* ───────── Library ───────── */
+function viewLibrary(){const f=S.lib,q=plain(f.q);
+  const list=ITEMS.filter(i=>(!f.room||i.room===f.room)&&(!f.dom||i.dom===f.dom)&&(!q||plain(i.title+" "+i.deck+" "+(i.source||"")).includes(q))&&i.kind!=="parse");
+  const stTxt=id=>{const p=ST.prog[id];if(!p)return"new";const d=p.due-now();return(d<=0?"due now":"next in "+fmtIvl(d/DAY))+" · "+Math.round(retr(p)*100)+"%"};
+  const editable=i=>["recite","reconstruct","fact","translate"].includes(i.kind);
+  const rows=list.slice(0,250).map(i=>`<div class="item"><span class="r" style="--c:${ROOMS[i.room].c}">${esc(DOM[i.dom]?.name||ROOMS[i.room].name)}</span><span class="t"><b>${esc(i.title)}</b>${i.edited?` <span class="badge">edited</span>`:""}${i.unverified?` <span class="badge warn">check wording</span>`:""}<small>${esc(i.deck)}${i.source&&i.source!==i.title?" · "+esc(i.source):""}</small></span><span class="st">${stTxt(i.id)}${editable(i)?` <button class="btn ghost" data-edit="${esc(i.id)}">Edit</button>`:""}${i.custom?` <button class="btn ghost" data-del="${esc(i.id)}">${S.confirmDel===i.id?"Confirm delete":"Delete"}</button>`:""}</span></div>`).join("");
+  const e=f.edit&&BY[f.edit];
+  const editor=e?`<div class="card"><div class="meta"><span class="tag">Edit</span><span>${esc(e.title)}</span></div><p class="muted small" style="margin:0">Correct the wording against your edition, or change what you are tested on. Your version replaces the built-in one for you.</p>
+    ${e.kind==="recite"||e.kind==="translate"?`<label class="field">Text<textarea id="e-text" class="text" rows="8" lang="${e.lang||""}">${esc(e.text)}</textarea></label>`:""}
+    ${e.kind==="translate"?`<label class="field">Reference translation<textarea id="e-ref" rows="3">${esc(e.ref||"")}</textarea></label>`:""}
+    ${e.kind==="reconstruct"?`<label class="field">Key points, one per line<textarea id="e-points" rows="10">${esc(e.points.join("\n"))}</textarea></label>`:""}
+    ${e.kind==="fact"?`<label class="field">Answer (alternatives separated by " | ")<input type="text" id="e-answer" value="${esc(e.answer)}"></label>`:""}
+    <div class="row">${ST.edits[e.id]?`<button class="btn ghost" id="e-reset">Restore original</button>`:""}<span class="grow"></span><button class="btn ghost" id="e-cancel">Cancel</button><button class="btn primary" id="e-save">Save</button></div></div>`:"";
+  const r=f.form;const fields={verbatim:`<label class="field full">Exact text<textarea id="f-text" class="text" rows="6"></textarea></label><label class="field full">Prompt (optional)<input type="text" id="f-prompt" placeholder="e.g. Recite Iliad 6.146–149"></label>`,
+    structural:`<label class="field full">Task<input type="text" id="f-prompt" placeholder="e.g. Reconstruct the proof that √2 is irrational"></label><label class="field full">Key points in order, one per line<textarea id="f-text" rows="7"></textarea></label>`,
+    factual:`<label class="field full">Question<input type="text" id="f-prompt" placeholder="e.g. Date of the Battle of Leuctra"></label><label class="field">Answer<input type="text" id="f-ans" placeholder="371 BC"></label><label class="field">Also accept (comma-separated)<input type="text" id="f-acc"></label>`,
+    languages:`<label class="field full">Original text to translate<textarea id="f-text" class="text" rows="4"></textarea></label><label class="field full">Reference translation (optional)<textarea id="f-ref" rows="3"></textarea></label>`}[r];
+  return`<div class="section"><div><span class="eyebrow">Library</span><h2 class="h2">Everything in the palace</h2><p class="lede">${ITEMS.length} items, including ${ITEMS.filter(i=>i.kind==="parse").length} generated parsing drills (not listed). Edit any text to match your edition; add your own.</p></div>
+   ${editor}
+   <details class="card" ${f.open?"open":""} id="addbox"><summary><b>Add an item</b></summary>
+     <div class="row" style="margin-top:10px"><div class="seg" role="group">${["verbatim","structural","factual","languages"].map(k=>`<button data-form="${k}" aria-pressed="${r===k}">${ROOMS[k].name}</button>`).join("")}</div></div>
+     <div class="form"><label class="field">Title<input type="text" id="f-title"></label><label class="field">Deck<input type="text" id="f-deck" placeholder="My items"></label>
+       <label class="field">Domain<select id="f-dom">${DOMAINS.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join("")}</select></label>
+       <label class="field">Language<select id="f-lang">${Object.entries(LANG).map(([k,v])=>`<option value="${k}" ${k===(r==="languages"?"la":"en")?"selected":""}>${v}</option>`).join("")}</select></label>
+       <label class="field full">Source<input type="text" id="f-src"></label>${fields}</div>
+     <div class="row"><span class="muted" id="f-msg"></span><span class="grow"></span><button class="btn primary" id="f-save">Add</button></div></details>
+   <div class="row"><input type="search" id="lib-q" placeholder="Search titles, decks, sources" value="${esc(f.q)}" style="flex:1;min-width:0">
+     <select id="lib-room" style="width:auto"><option value="">All rooms</option>${["verbatim","structural","factual","languages"].map(k=>`<option value="${k}" ${f.room===k?"selected":""}>${ROOMS[k].name}</option>`).join("")}</select>
+     <select id="lib-dom" style="width:auto"><option value="">All domains</option>${DOMAINS.map(([k,n])=>`<option value="${k}" ${f.dom===k?"selected":""}>${esc(n)}</option>`).join("")}</select></div>
+   <div class="lib">${rows||`<div class="empty">Nothing matches.</div>`}</div>${list.length>250?`<p class="muted">Showing 250 of ${list.length}. Narrow the search.</p>`:""}</div>`}
+function bindLibrary(){const f=S.lib;
+  on("[data-form]","click",e=>{f.form=e.currentTarget.dataset.form;f.open=true;render()});
+  $("#lib-q").addEventListener("input",e=>{f.q=e.target.value;const pos=e.target.selectionStart;render();const n=$("#lib-q");n.focus();n.setSelectionRange(pos,pos)});
+  $("#lib-room").addEventListener("change",e=>{f.room=e.target.value;render()});$("#lib-dom").addEventListener("change",e=>{f.dom=e.target.value;render()});
+  on("[data-edit]","click",e=>{f.edit=e.currentTarget.dataset.edit;render();window.scrollTo({top:0})});
+  $("#e-cancel")?.addEventListener("click",()=>{f.edit=null;render()});
+  $("#e-reset")?.addEventListener("click",()=>{delete ST.edits[f.edit];saveEdit(f.edit);LS.set("edits",ST.edits);location.reload()});
+  $("#e-save")?.addEventListener("click",()=>{const it=BY[f.edit],ed=ST.edits[f.edit]||{};
+    if($("#e-text"))ed.text=$("#e-text").value.trim();if($("#e-ref"))ed.ref=$("#e-ref").value.trim();
+    if($("#e-points"))ed.points=$("#e-points").value.split("\n").map(x=>x.trim()).filter(Boolean);if($("#e-answer"))ed.answer=$("#e-answer").value.trim();
+    if(it.custom){Object.assign(it,ed);saveCustomItem(Object.assign({},it))}else{ST.edits[f.edit]=ed;Object.assign(it,ed,{edited:true});saveEdit(f.edit)}f.edit=null;render()});
+  on("[data-del]","click",e=>{const id=e.currentTarget.dataset.del;if(S.confirmDel!==id){S.confirmDel=id;render();return}S.confirmDel=null;
+    ST.custom=ST.custom.filter(c=>c.id!==id);LS.set("custom",ST.custom);remote("c_"+safeKey(id),null);const i=ITEMS.findIndex(x=>x.id===id);if(i>=0)ITEMS.splice(i,1);delete BY[id];
+    if(ST.prog[id]){delete ST.prog[id];LS.set("prog",ST.prog);remote("p_"+safeKey(id),null)}render()});
+  $("#f-save").addEventListener("click",()=>{const v=k=>($(k)?.value||"").trim(),r=f.form,msg=$("#f-msg");
+    const o={title:v("#f-title"),deck:v("#f-deck")||"My items",source:v("#f-src"),lang:v("#f-lang"),dom:v("#f-dom")};
+    if(r==="verbatim"){o.kind="recite";o.text=v("#f-text");o.prompt=v("#f-prompt");if(!o.text){msg.textContent="Add the exact text.";return}}
+    if(r==="structural"){o.kind="reconstruct";o.prompt=v("#f-prompt");o.points=v("#f-text").split("\n").map(s=>s.trim()).filter(Boolean);o.ordered=true;if(!o.prompt||o.points.length<2){msg.textContent="Add a task and at least two key points.";return}}
+    if(r==="factual"){o.kind="fact";o.prompt=v("#f-prompt");o.answer=[v("#f-ans")].concat(v("#f-acc").split(",").map(s=>s.trim()).filter(Boolean)).join(" | ");if(!o.prompt||!v("#f-ans")){msg.textContent="Add a question and its answer.";return}if(/^(c\.\s*)?\d+(\s*[–-]\s*\d+)?\s*(bc|bce|ad|ce)?$/i.test(v("#f-ans")))o.date=true}
+    if(r==="languages"){o.kind="translate";o.text=v("#f-text");o.ref=v("#f-ref");o.dom=o.lang==="grc"?"greek":o.lang==="de"?"german":"latin";if(!o.text){msg.textContent="Add the original text.";return}}
+    if(!o.title)o.title=(o.prompt||o.text||"").slice(0,48);o.id="u-"+now().toString(36)+Math.random().toString(36).slice(2,6);o.custom=true;
+    saveCustomItem(o);addItem(o);f.open=true;render();$("#f-msg").textContent=`Added “${o.title}”.`})}
+
+/* ───────── boot ───────── */
+readHash();
+initDb();
+</script>
+
+</body></html>
